@@ -1,0 +1,24 @@
+{
+  "demo": true,
+  "evento": {
+    "nombre": "FCC 3",
+    "fecha_iso": "2026-12-20T13:00:00-03:00",
+    "exhibicion_iso": "2026-12-20T12:00:00-03:00",
+    "lugar": "Gimnasio del Liceo de San Esteban",
+    "ciudad": "San Esteban, Región de Valparaíso",
+    "streaming_url": "",
+    "entradas_url": ""
+  },
+  "redes": {
+    "instagram": "",
+    "youtube": "",
+    "tiktok": ""
+  },
+  "auspiciadores": [
+    { "nombre": "Bucal Sport", "url": "" },
+    { "nombre": "Canine Fight", "url": "" },
+    { "nombre": "Di Pipino", "url": "" },
+    { "nombre": "Municipalidad de San Esteban", "url": "" },
+    { "nombre": "Smile Harmony", "url": "" }
+  ]
+}

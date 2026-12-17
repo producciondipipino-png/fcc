@@ -1,0 +1,53 @@
+[
+  {
+    "id": "peleador-uno",
+    "nombre": "Nombre Peleador Uno",
+    "apodo": "El Apodo",
+    "esquina": "roja",
+    "record": "3-1-0",
+    "peso": "70 kg",
+    "edad": 24,
+    "disciplina": "MMA",
+    "equipo": "Equipo de ejemplo",
+    "ciudad": "San Esteban",
+    "foto": "",
+    "bio": "Reemplaza este texto por la historia del peleador: cómo llegó al deporte, sus logros y qué busca en este combate.",
+    "instagram": "",
+    "combate": 1,
+    "activo": true
+  },
+  {
+    "id": "peleador-dos",
+    "nombre": "Nombre Peleador Dos",
+    "apodo": "El Otro Apodo",
+    "esquina": "azul",
+    "record": "2-2-0",
+    "peso": "70 kg",
+    "edad": 27,
+    "disciplina": "MMA",
+    "equipo": "Equipo de ejemplo",
+    "ciudad": "Los Andes",
+    "foto": "",
+    "bio": "Reemplaza este texto por la historia del peleador.",
+    "instagram": "",
+    "combate": 1,
+    "activo": true
+  },
+  {
+    "id": "peleador-tres",
+    "nombre": "Nombre Peleador Tres",
+    "apodo": "",
+    "esquina": "roja",
+    "record": "5-0-0",
+    "peso": "77 kg",
+    "edad": 22,
+    "disciplina": "Kickboxing",
+    "equipo": "Equipo de ejemplo",
+    "ciudad": "Calle Larga",
+    "foto": "",
+    "bio": "Reemplaza este texto por la historia del peleador.",
+    "instagram": "",
+    "combate": 2,
+    "activo": true
+  }
+]

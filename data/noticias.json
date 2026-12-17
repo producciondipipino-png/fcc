@@ -1,0 +1,46 @@
+[
+  {
+    "id": "n001",
+    "titulo": "Se confirma la cartelera de FCC 3 en San Esteban",
+    "fecha": "2026-12-15",
+    "etiqueta": "Cartelera",
+    "resumen": "Reemplaza este resumen por el tuyo: una o dos líneas que se leen en la portada.",
+    "cuerpo": "Este es el cuerpo de la noticia. Puedes escribir varios párrafos separándolos con un salto de línea doble.\n\nTodo el contenido de esta sección sale del archivo data/noticias.json, así que para publicar una noticia nueva solo agregas un bloque más a ese archivo. No hay que tocar código.",
+    "imagen": "",
+    "peleadores": ["peleador-uno", "peleador-dos"],
+    "destacada": true
+  },
+  {
+    "id": "n002",
+    "titulo": "Peleador Uno llega invicto en sus últimos tres combates",
+    "fecha": "2026-12-12",
+    "etiqueta": "Peleadores",
+    "resumen": "Las noticias se cruzan con los peleadores: esta aparece dentro de la ficha de Peleador Uno.",
+    "cuerpo": "Cuando una noticia menciona a un peleador en el campo peleadores, aparece automáticamente dentro de su ficha. Así cada peleador tiene su propia página con su historial de prensa.",
+    "imagen": "",
+    "peleadores": ["peleador-uno"],
+    "destacada": false
+  },
+  {
+    "id": "n003",
+    "titulo": "Cómo ver la transmisión en vivo de FCC 3",
+    "fecha": "2026-12-10",
+    "etiqueta": "Transmisión",
+    "resumen": "Instrucciones para el público que compra el acceso al streaming.",
+    "cuerpo": "Aquí va la explicación de cómo comprar el acceso y cómo entrar a ver la transmisión el día del evento.",
+    "imagen": "",
+    "peleadores": [],
+    "destacada": false
+  },
+  {
+    "id": "n004",
+    "titulo": "Resultados de FCC 2",
+    "fecha": "2026-11-20",
+    "etiqueta": "Resultados",
+    "resumen": "Lo que dejó la fecha anterior.",
+    "cuerpo": "Resumen de los combates de la fecha anterior, ganadores y métodos.",
+    "imagen": "",
+    "peleadores": ["peleador-tres"],
+    "destacada": false
+  }
+]
