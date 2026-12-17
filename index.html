@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCC — Noticias y peleadores</title>
+<meta name="claude:search" content="Sitio oficial de FCC, los eventos de lucha y MMA que se realizan en San Esteban, Chile. Trae las noticias del evento, la cartelera con la ficha de cada peleador (récord, peso, equipo y su historial de prensa), la cuenta regresiva al próximo combate, el acceso a la transmisión en vivo y los auspiciadores. Se ve oscuro y de alto contraste, con rojo de combate y tipografía condensada, al estilo de un cartel de pelea o un portal deportivo.">
+<meta name="description" content="Noticias, cartelera y peleadores de FCC. Eventos de lucha en San Esteban.">
+<meta property="og:title" content="FCC — Noticias y peleadores">
+<meta property="og:description" content="Noticias, cartelera y peleadores de FCC.">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/logo-fcc.webp">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e3121b;--red2:#ff2a2a;--ink:#f1f1f1;--mute:#a8a8ae;--line:rgba(255,255,255,.1);--card:#121212;--bg:#080808;
+ --tit:'Bebas Neue',system-ui,sans-serif;--sans:'Oswald',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh;line-height:1.55;-webkit-font-smoothing:antialiased;
+ background-image:radial-gradient(900px 400px at 50% -100px,rgba(227,18,27,.25),transparent 70%);background-repeat:no-repeat}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit}
+img{max-width:100%;display:block}
+h2{font-family:var(--tit);font-size:clamp(30px,5vw,40px);letter-spacing:3px;margin:46px 0 6px;display:flex;align-items:center;gap:14px}
+h2::before{content:"";width:10px;height:28px;background:var(--red2);transform:skewX(-14deg);flex:none}
+.lead{color:var(--mute);font-size:15px;margin-bottom:18px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== AVISOS ===== -->
+<style>
+.aviso{display:none;padding:10px 18px;font-size:13.5px;font-weight:500;text-align:center;line-height:1.45}
+#aviso-demo{background:#f5a524;color:#1a1205}
+#aviso-error{background:var(--red);color:#fff}
+.aviso code{font-family:ui-monospace,monospace;background:rgba(0,0,0,.18);padding:1px 5px;border-radius:3px}
+</style>
+<div class="aviso" id="aviso-demo"><b>Contenido de ejemplo.</b> Los peleadores y noticias que ves son de muestra. Edita los archivos de <code>data/</code> y pon <code>"demo": false</code> para que este aviso desaparezca.</div>
+<div class="aviso" id="aviso-error"></div>
+
+<!-- ===== CABECERA ===== -->
+<style>
+header{border-bottom:1px solid var(--line)}
+.head-in{display:flex;align-items:center;gap:22px;padding:20px 0;flex-wrap:wrap}
+.head-in>img{height:66px;width:auto}
+.marca h1{font-family:var(--tit);font-size:clamp(30px,5vw,44px);letter-spacing:3px;line-height:1}
+.marca h1 em{font-style:normal;color:var(--red2)}
+.marca p{color:var(--mute);letter-spacing:2px;font-size:13px;margin-top:2px;text-transform:uppercase}
+.cuenta{margin-left:auto;text-align:right;font-size:14px;color:var(--mute);line-height:1.5}
+.cuenta b{display:block;color:var(--ink);font-family:var(--tit);font-size:25px;letter-spacing:2px;font-weight:400}
+.cuenta .reloj{color:var(--red2);font-family:var(--tit);font-size:22px;letter-spacing:2px}
+nav{display:flex;gap:8px;padding:0 0 16px;flex-wrap:wrap}
+nav button{font-family:var(--tit);font-size:19px;letter-spacing:2px;padding:5px 15px 2px;border:1px solid var(--line);transition:border-color .15s,color .15s}
+nav button:hover{border-color:var(--red)}
+nav button[aria-current="true"]{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:700px){.cuenta{margin-left:0;text-align:left;width:100%}}
+</style>
+<header>
+  <div class="wrap">
+    <div class="head-in">
+      <img src="img/logo-fcc.webp" alt="FCC">
+      <div class="marca"><h1>FCC<em>.</em></h1><p id="sub-evento">Noticias y peleadores</p></div>
+      <div class="cuenta"><b id="ev-nombre">—</b><span id="ev-lugar"></span><br><span class="reloj" id="reloj"></span></div>
+    </div>
+    <nav>
+      <button data-vista="noticias" aria-current="true">Noticias</button>
+      <button data-vista="cartelera">Cartelera</button>
+      <button data-vista="peleadores">Peleadores</button>
+      <button data-vista="info">El evento</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ===== NOTICIAS ===== -->
+<style>
+.filtros{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.filtros button{font-size:13px;letter-spacing:1px;padding:4px 12px;border:1px solid var(--line);color:var(--mute);border-radius:20px}
+.filtros button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.destacada{display:grid;grid-template-columns:1.15fr 1fr;gap:0;background:var(--card);border:1px solid var(--line);margin-bottom:20px;cursor:pointer}
+.destacada:hover{border-color:rgba(227,18,27,.6)}
+.destacada .ph{aspect-ratio:16/10;background:#000;overflow:hidden}
+.destacada .tx{padding:26px 28px;display:flex;flex-direction:column;justify-content:center;gap:11px}
+.destacada h3{font-family:var(--tit);font-size:clamp(26px,3.6vw,40px);letter-spacing:1.5px;line-height:1.02}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.nota{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;cursor:pointer;text-align:left;width:100%}
+.nota:hover{border-color:rgba(227,18,27,.6)}
+.nota .ph{aspect-ratio:16/9;background:#000;overflow:hidden}
+.nota .tx{padding:15px 17px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.nota h3{font-family:var(--tit);font-size:24px;letter-spacing:1px;line-height:1.08}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph.vacia{background:repeating-linear-gradient(45deg,#101014,#101014 14px,#15151a 14px,#15151a 28px);display:flex;align-items:center;justify-content:center}
+.ph.vacia span{font-family:var(--tit);font-size:40px;letter-spacing:4px;color:#2e2e36}
+.et{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--red2);align-self:flex-start}
+.fch{font-size:12.5px;color:var(--mute);letter-spacing:.5px}
+.res{font-size:14.5px;color:#cfcfcf;line-height:1.5}
+.vacio{padding:40px 0;color:var(--mute);font-size:15px;text-align:center}
+@media(max-width:800px){.destacada{grid-template-columns:1fr}}
+</style>
+<section data-vista="noticias">
+  <h2>Noticias</h2>
+  <p class="lead">Lo último de FCC y sus peleadores.</p>
+  <div class="filtros" id="filtros"></div>
+  <div id="destacada-zona"></div>
+  <div class="rejilla" id="lista-noticias"></div>
+</section>
+
+<!-- ===== CARTELERA ===== -->
+<style>
+.combate{background:var(--card);border:1px solid var(--line);margin-bottom:16px;overflow:hidden}
+.combate-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 18px;background:rgba(227,18,27,.1);border-bottom:1px solid var(--line)}
+.combate-cab span{font-family:var(--tit);font-size:19px;letter-spacing:2px}
+.combate-cab .peso{color:var(--mute);font-family:var(--sans);font-size:13px;letter-spacing:1px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:18px}
+.lado{display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;width:100%;padding:6px;transition:background .15s}
+.lado:hover{background:rgba(255,255,255,.03)}
+.lado.der{flex-direction:row-reverse;text-align:right}
+.retrato{width:74px;height:74px;flex:none;border-radius:50%;overflow:hidden;background:#17171c;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.retrato.roja{border-color:var(--red)}
+.retrato.azul{border-color:#2f6fd0}
+.retrato img{width:100%;height:100%;object-fit:cover}
+.retrato span{font-family:var(--tit);font-size:25px;letter-spacing:1px;color:#4a4a55}
+.lado .nm{font-family:var(--tit);font-size:25px;letter-spacing:1px;line-height:1.05}
+.lado .ap{font-size:13px;color:var(--red2);letter-spacing:1px}
+.lado .rc{font-size:13px;color:var(--mute);letter-spacing:1px}
+.vs-sep{font-family:var(--tit);font-size:28px;color:var(--red2);letter-spacing:2px}
+@media(max-width:700px){.vs{grid-template-columns:1fr;gap:4px}.lado,.lado.der{flex-direction:row;text-align:left}.vs-sep{text-align:center;padding:4px 0}}
+</style>
+<section data-vista="cartelera" hidden>
+  <h2>Cartelera</h2>
+  <p class="lead" id="cartelera-lead">Los combates confirmados.</p>
+  <div id="lista-combates"></div>
+</section>
+
+<!-- ===== PELEADORES ===== -->
+<style>
+.pel-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.pel-card{background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:center;padding:22px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:9px;transition:border-color .15s}
+.pel-card:hover{border-color:rgba(227,18,27,.6)}
+.pel-card .retrato{width:96px;height:96px}
+.pel-card .retrato span{font-size:32px}
+.pel-card .nm{font-family:var(--tit);font-size:23px;letter-spacing:1px;line-height:1.08}
+.pel-card .dt{font-size:12.5px;color:var(--mute);letter-spacing:1px}
+</style>
+<section data-vista="peleadores" hidden>
+  <h2>Peleadores</h2>
+  <p class="lead">Toca a un peleador para ver su ficha y sus noticias.</p>
+  <div class="pel-rejilla" id="lista-peleadores"></div>
+</section>
+
+<!-- ===== EL EVENTO ===== -->
+<style>
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;background:var(--card);border:1px solid var(--line);padding:24px 26px}
+.datos h3{font-family:var(--tit);font-size:23px;letter-spacing:2px;color:var(--red2);margin-bottom:5px}
+.datos p{font-size:15px;color:#cfcfcf}
+.cta{display:inline-block;margin-top:14px;background:var(--red);color:#fff;font-family:var(--tit);font-size:20px;letter-spacing:2px;padding:11px 26px 8px;text-decoration:none}
+.cta:hover{background:var(--red2)}
+.ausp{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.ausp span,.ausp a{border:1px solid var(--line);padding:9px 16px;font-size:14px;letter-spacing:1px;color:#cfcfcf;text-decoration:none}
+.ausp a:hover{border-color:var(--red)}
+</style>
+<section data-vista="info" hidden>
+  <h2>El evento</h2>
+  <p class="lead">Cuándo, dónde y cómo verlo.</p>
+  <div class="datos" id="datos-evento"></div>
+  <h2>Auspiciadores</h2>
+  <div class="ausp" id="lista-ausp"></div>
+</section>
+
+<!-- ===== FICHA DE PELEADOR ===== -->
+<style>
+.ficha-top{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin:32px 0 22px}
+.ficha-top .retrato{width:132px;height:132px}
+.ficha-top .retrato span{font-size:46px}
+.ficha-id h2{margin:0 0 4px}
+.ficha-id h2::before{display:none}
+.ficha-id .ap{font-size:17px;color:var(--red2);letter-spacing:1.5px;margin-bottom:7px}
+.tabla{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tabla div{border:1px solid var(--line);padding:7px 14px;font-size:13.5px;letter-spacing:1px;color:var(--mute)}
+.tabla div b{color:var(--ink);font-weight:600}
+.bio{font-size:15.5px;color:#cfcfcf;line-height:1.65;max-width:70ch;margin-bottom:10px}
+.acciones{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.acciones button,.acciones a{border:1px solid var(--line);padding:8px 17px;font-size:13.5px;letter-spacing:1px;color:#cfcfcf;text-decoration:none}
+.acciones button:hover,.acciones a:hover{border-color:var(--red)}
+.volver{font-family:var(--tit);font-size:18px;letter-spacing:2px;color:var(--mute);margin-top:26px}
+.volver:hover{color:var(--ink)}
+</style>
+<section data-vista="ficha" hidden>
+  <button class="volver" id="volver-pel">‹ Volver</button>
+  <div id="ficha-cuerpo"></div>
+</section>
+
+<!-- ===== NOTICIA ABIERTA ===== -->
+<style>
+.art{max-width:76ch;margin:32px 0 10px}
+.art h2{margin:10px 0 8px}
+.art h2::before{display:none}
+.art .ph{aspect-ratio:16/9;margin:18px 0}
+.art .cuerpo p{font-size:16px;color:#dcdcdc;line-height:1.72;margin-bottom:15px}
+.art .rel{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.art .rel h4{font-family:var(--tit);font-size:19px;letter-spacing:2px;color:var(--mute);margin-bottom:10px}
+.art .rel .acciones{margin:0}
+</style>
+<section data-vista="noticia" hidden>
+  <button class="volver" id="volver-not">‹ Volver</button>
+  <div class="art" id="art-cuerpo"></div>
+</section>
+
+</main>
+
+<!-- ===== PIE ===== -->
+<style>
+footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 40px;font-size:13px;color:var(--mute);letter-spacing:.5px}
+footer .f-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+footer a:hover{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(110px);background:var(--red);color:#fff;font-family:var(--tit);font-size:20px;letter-spacing:2px;padding:9px 22px 6px;transition:transform .25s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{transform:translateX(-50%)}
+</style>
+<footer>
+  <div class="wrap f-in">
+    <div>FCC · <span id="f-lugar"></span></div>
+    <div id="f-redes"></div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ESC = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+let D = { evento:null, peleadores:[], noticias:[] };
+let filtro = 'Todas';
+
+/* ---------- Carga de datos ---------- */
+async function cargar(){
+  try {
+    const [ev, pel, not] = await Promise.all([
+      fetch('data/evento.json').then(r => { if(!r.ok) throw 0; return r.json(); }),
+      fetch('data/peleadores.json').then(r => { if(!r.ok) throw 0; return r.json(); }),
+      fetch('data/noticias.json').then(r => { if(!r.ok) throw 0; return r.json(); })
+    ]);
+    D = { evento: ev, peleadores: pel, noticias: not };
+    if (ev.demo) $('aviso-demo').style.display = 'block';
+    pintar();
+  } catch (e) {
+    const a = $('aviso-error');
+    a.style.display = 'block';
+    a.innerHTML = location.protocol === 'file:'
+      ? '<b>No se pueden leer los datos abriendo el archivo directo.</b> Sube el sitio a GitHub Pages, o levanta un servidor local en esta carpeta: <code>python3 -m http.server</code> y abre <code>localhost:8000</code>.'
+      : '<b>No se pudieron cargar los datos.</b> Revisa que exista la carpeta <code>data/</code> con los tres archivos .json y que su contenido sea JSON válido.';
+  }
+}
+
+/* ---------- Utilidades ---------- */
+const iniciales = n => (n||'?').trim().split(/\s+/).slice(0,2).map(w => w[0]||'').join('').toUpperCase();
+const retrato = (p, extra='') => p.foto
+  ? `<div class="retrato ${p.esquina||''} ${extra}"><img src="${ESC(p.foto)}" alt="${ESC(p.nombre)}"></div>`
+  : `<div class="retrato ${p.esquina||''} ${extra}"><span>${ESC(iniciales(p.nombre))}</span></div>`;
+const foto = (src, alt, alt2) => src
+  ? `<div class="ph"><img src="${ESC(src)}" alt="${ESC(alt)}"></div>`
+  : `<div class="ph vacia"><span>${ESC(alt2||'FCC')}</span></div>`;
+function fecha(f){
+  const d = new Date(f + 'T12:00:00');
+  return isNaN(d) ? f : `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+}
+function toast(t){
+  const e = $('toast'); e.textContent = t; e.classList.add('on');
+  clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200);
+}
+const pelPorId = id => D.peleadores.find(p => p.id === id);
+const notDePeleador = id => D.noticias.filter(n => (n.peleadores||[]).includes(id))
+  .sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
+
+/* ---------- Pintado ---------- */
+function pintar(){
+  const e = D.evento?.evento || {};
+  $('ev-nombre').textContent = e.nombre || 'FCC';
+  $('ev-lugar').textContent = e.lugar || '';
+  $('f-lugar').textContent = e.ciudad || e.lugar || '';
+  $('sub-evento').textContent = e.ciudad ? e.ciudad : 'Noticias y peleadores';
+  document.title = (e.nombre ? e.nombre + ' — ' : '') + 'Noticias y peleadores';
+  arrancarReloj(e.fecha_iso);
+  pintarRedes();
+  pintarNoticias();
+  pintarCartelera();
+  pintarPeleadores();
+  pintarEvento();
+  ruta();
+}
+
+function pintarRedes(){
+  const r = D.evento?.redes || {};
+  const l = Object.entries(r).filter(([,v]) => v)
+    .map(([k,v]) => `<a href="${ESC(v)}" target="_blank" rel="noopener">${k[0].toUpperCase()+k.slice(1)}</a>`);
+  $('f-redes').innerHTML = l.join(' · ');
+}
+
+function pintarNoticias(){
+  const etiquetas = ['Todas', ...new Set(D.noticias.map(n => n.etiqueta).filter(Boolean))];
+  $('filtros').innerHTML = etiquetas.map(t =>
+    `<button data-et="${ESC(t)}" aria-pressed="${t===filtro}">${ESC(t)}</button>`).join('');
+
+  let lista = [...D.noticias].sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
+  if (filtro !== 'Todas') lista = lista.filter(n => n.etiqueta === filtro);
+
+  if (!lista.length){
+    $('destacada-zona').innerHTML = '';
+    $('lista-noticias').innerHTML = '<p class="vacio">No hay noticias en esta categoría todavía.</p>';
+    return;
+  }
+
+  const dest = filtro === 'Todas' ? (lista.find(n => n.destacada) || lista[0]) : null;
+  $('destacada-zona').innerHTML = dest ? `
+    <article class="destacada" data-noticia="${ESC(dest.id)}">
+      ${foto(dest.imagen, dest.titulo, 'FCC')}
+      <div class="tx">
+        <span class="et">${ESC(dest.etiqueta||'Noticia')}</span>
+        <h3>${ESC(dest.titulo)}</h3>
+        <p class="res">${ESC(dest.resumen||'')}</p>
+        <span class="fch">${ESC(fecha(dest.fecha))}</span>
+      </div>
+    </article>` : '';
+
+  $('lista-noticias').innerHTML = lista.filter(n => n !== dest).map(n => `
+    <article class="nota" data-noticia="${ESC(n.id)}">
+      ${foto(n.imagen, n.titulo, 'FCC')}
+      <div class="tx">
+        <span class="et">${ESC(n.etiqueta||'Noticia')}</span>
+        <h3>${ESC(n.titulo)}</h3>
+        <p class="res">${ESC(n.resumen||'')}</p>
+        <span class="fch">${ESC(fecha(n.fecha))}</span>
+      </div>
+    </article>`).join('');
+}
+
+function pintarCartelera(){
+  const activos = D.peleadores.filter(p => p.activo !== false && p.combate);
+  const nums = [...new Set(activos.map(p => p.combate))].sort((a,b) => a-b);
+  if (!nums.length){
+    $('lista-combates').innerHTML = '<p class="vacio">La cartelera aún no está publicada.</p>';
+    return;
+  }
+  $('lista-combates').innerHTML = nums.map(num => {
+    const en = activos.filter(p => p.combate === num);
+    const roja = en.find(p => p.esquina === 'roja') || en[0];
+    const azul = en.find(p => p.esquina === 'azul') || en[1];
+    const lado = (p, cls) => p ? `
+      <button class="lado ${cls}" data-peleador="${ESC(p.id)}">
+        ${retrato(p)}
+        <span>
+          <span class="nm">${ESC(p.nombre)}</span>
+          ${p.apodo ? `<span class="ap">«${ESC(p.apodo)}»</span><br>` : '<br>'}
+          <span class="rc">${ESC(p.record||'')}${p.equipo ? ' · ' + ESC(p.equipo) : ''}</span>
+        </span>
+      </button>` : '<div></div>';
+    return `<div class="combate">
+      <div class="combate-cab"><span>Combate ${num}</span>
+        <span class="peso">${ESC(roja?.disciplina||'')}${roja?.peso ? ' · ' + ESC(roja.peso) : ''}</span></div>
+      <div class="vs">${lado(roja,'izq')}<div class="vs-sep">VS</div>${lado(azul,'der')}</div>
+    </div>`;
+  }).join('');
+}
+
+function pintarPeleadores(){
+  if (!D.peleadores.length){
+    $('lista-peleadores').innerHTML = '<p class="vacio">Todavía no hay peleadores cargados.</p>';
+    return;
+  }
+  $('lista-peleadores').innerHTML = D.peleadores.map(p => `
+    <button class="pel-card" data-peleador="${ESC(p.id)}">
+      ${retrato(p)}
+      <span class="nm">${ESC(p.nombre)}</span>
+      <span class="dt">${ESC(p.record||'')}${p.peso ? ' · ' + ESC(p.peso) : ''}</span>
+      <span class="dt">${ESC(p.disciplina||'')}</span>
+    </button>`).join('');
+}
+
+function pintarEvento(){
+  const e = D.evento?.evento || {};
+  const d = new Date(e.fecha_iso);
+  const cuando = isNaN(d) ? '' :
+    `${d.getDate()} de ${MESES[d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} h`;
+  const ex = new Date(e.exhibicion_iso);
+  $('datos-evento').innerHTML = `
+    <div><h3>Cuándo</h3><p>${ESC(cuando)}</p>${!isNaN(ex) ? `<p>Exhibición desde las ${String(ex.getHours()).padStart(2,'0')}:${String(ex.getMinutes()).padStart(2,'0')} h</p>` : ''}</div>
+    <div><h3>Dónde</h3><p>${ESC(e.lugar||'')}</p><p>${ESC(e.ciudad||'')}</p></div>
+    <div><h3>Cómo verlo</h3>
+      ${e.streaming_url ? `<p>Transmisión en vivo con acceso pagado.</p><a class="cta" href="${ESC(e.streaming_url)}" target="_blank" rel="noopener">Ver la transmisión</a>`
+        : '<p>El enlace de la transmisión se publica aquí cuando esté disponible.</p>'}
+      ${e.entradas_url ? `<p style="margin-top:10px"><a href="${ESC(e.entradas_url)}" target="_blank" rel="noopener" style="text-decoration:underline">Entradas presenciales</a></p>` : ''}
+    </div>`;
+
+  const a = D.evento?.auspiciadores || [];
+  $('lista-ausp').innerHTML = a.length
+    ? a.map(x => x.url
+        ? `<a href="${ESC(x.url)}" target="_blank" rel="noopener">${ESC(x.nombre)}</a>`
+        : `<span>${ESC(x.nombre)}</span>`).join('')
+    : '<span>Aún no hay auspiciadores cargados.</span>';
+}
+
+/* ---------- Ficha y artículo ---------- */
+function verPeleador(id){
+  const p = pelPorId(id);
+  if (!p) return irA('peleadores');
+  const rel = notDePeleador(id);
+  const campos = [
+    ['Récord', p.record], ['Peso', p.peso], ['Edad', p.edad ? p.edad + ' años' : ''],
+    ['Disciplina', p.disciplina], ['Equipo', p.equipo], ['Ciudad', p.ciudad]
+  ].filter(([,v]) => v);
+
+  $('ficha-cuerpo').innerHTML = `
+    <div class="ficha-top">
+      ${retrato(p)}
+      <div class="ficha-id">
+        <h2>${ESC(p.nombre)}</h2>
+        ${p.apodo ? `<div class="ap">«${ESC(p.apodo)}»</div>` : ''}
+      </div>
+    </div>
+    <div class="tabla">${campos.map(([k,v]) => `<div>${ESC(k)} <b>${ESC(v)}</b></div>`).join('')}</div>
+    ${p.bio ? `<p class="bio">${ESC(p.bio)}</p>` : ''}
+    <div class="acciones">
+      <button data-copiar="${ESC(location.origin + location.pathname)}#${ESC(p.id)}">Copiar enlace de la ficha</button>
+      ${p.instagram ? `<a href="${ESC(p.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}
+    </div>
+    ${rel.length ? `<div class="art rel" style="max-width:none">
+      <h4>Noticias de ${ESC(p.nombre)}</h4>
+      <div class="rejilla">${rel.map(n => `
+        <article class="nota" data-noticia="${ESC(n.id)}">
+          <div class="tx">
+            <span class="et">${ESC(n.etiqueta||'Noticia')}</span>
+            <h3>${ESC(n.titulo)}</h3>
+            <p class="res">${ESC(n.resumen||'')}</p>
+            <span class="fch">${ESC(fecha(n.fecha))}</span>
+          </div>
+        </article>`).join('')}</div></div>` : ''}`;
+  irA('ficha', true);
+}
+
+function verNoticia(id){
+  const n = D.noticias.find(x => x.id === id);
+  if (!n) return irA('noticias');
+  const mencionados = (n.peleadores||[]).map(pelPorId).filter(Boolean);
+  $('art-cuerpo').innerHTML = `
+    <span class="et">${ESC(n.etiqueta||'Noticia')}</span>
+    <h2>${ESC(n.titulo)}</h2>
+    <span class="fch">${ESC(fecha(n.fecha))}</span>
+    ${n.imagen ? foto(n.imagen, n.titulo) : ''}
+    <div class="cuerpo">${String(n.cuerpo||n.resumen||'').split(/\n\s*\n/).map(t => `<p>${ESC(t)}</p>`).join('')}</div>
+    ${mencionados.length ? `<div class="rel"><h4>En esta nota</h4><div class="acciones">
+      ${mencionados.map(p => `<button data-peleador="${ESC(p.id)}">${ESC(p.nombre)}</button>`).join('')}
+    </div></div>` : ''}`;
+  irA('noticia', true);
+}
+
+/* ---------- Navegación ---------- */
+function irA(vista, sinHash){
+  document.querySelectorAll('section[data-vista]').forEach(s => s.hidden = s.dataset.vista !== vista);
+  document.querySelectorAll('nav button').forEach(b =>
+    b.setAttribute('aria-current', String(b.dataset.vista === vista)));
+  if (!sinHash) location.hash = vista === 'noticias' ? '' : vista;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function ruta(){
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (!h) return irA('noticias', true);
+  if (pelPorId(h)) return verPeleador(h);
+  if (D.noticias.some(n => n.id === h)) return verNoticia(h);
+  if (['noticias','cartelera','peleadores','info'].includes(h)) return irA(h, true);
+  irA('noticias', true);
+}
+
+document.addEventListener('click', ev => {
+  const nav = ev.target.closest('nav button[data-vista]');
+  if (nav) return irA(nav.dataset.vista);
+
+  const et = ev.target.closest('#filtros button[data-et]');
+  if (et){ filtro = et.dataset.et; pintarNoticias(); return; }
+
+  const pel = ev.target.closest('[data-peleador]');
+  if (pel){ location.hash = pel.dataset.peleador; return; }
+
+  const not = ev.target.closest('[data-noticia]');
+  if (not){ location.hash = not.dataset.noticia; return; }
+
+  const cop = ev.target.closest('[data-copiar]');
+  if (cop){
+    const t = cop.dataset.copiar;
+    navigator.clipboard?.writeText(t).then(
+      () => toast('Enlace copiado'),
+      () => toast('No se pudo copiar')
+    );
+  }
+});
+$('volver-pel').addEventListener('click', () => { location.hash = 'peleadores'; });
+$('volver-not').addEventListener('click', () => { location.hash = ''; });
+addEventListener('hashchange', ruta);
+
+/* ---------- Cuenta regresiva ---------- */
+function arrancarReloj(iso){
+  const t = new Date(iso).getTime();
+  const el = $('reloj');
+  if (isNaN(t)) { el.textContent = ''; return; }
+  (function tic(){
+    const s = Math.floor((t - Date.now()) / 1000);
+    if (s <= -14400) el.textContent = '';
+    else if (s <= 0) el.textContent = '¡EN VIVO!';
+    else {
+      const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+      el.textContent = 'FALTAN ' + (d ? d + ' D · ' : '') + h + ' H · ' + m + ' MIN';
+    }
+    setTimeout(tic, 20000);
+  })();
+}
+
+cargar();
+</script>
+</body>
+</html>
