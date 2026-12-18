@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCC 3 — Acceso a la transmisión</title>
+<meta name="claude:search" content="Página de acceso para la transmisión en vivo de pago del evento de lucha FCC 3 en San Esteban. El espectador ingresa el código único que recibió al comprar y se le abre el reproductor del streaming, con su código marcado en pantalla. Incluye límite de una pantalla por compra y un panel de pruebas. Se ve oscura y de alto contraste, al estilo de un cartel de combate o una pantalla de pay-per-view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#09090b; --carbon:#131316; --borde:#26262c; --borde2:#35353d;
+  --hueso:#f4f4f5; --gris:#a1a1aa; --gris2:#8e8e98;
+  --fuego:#e8321f; --fuego2:#ff5a3c; --ambar:#f5a524; --verde:#34c759;
+  --sans:'Barlow',system-ui,sans-serif; --cond:'Barlow Condensed',system-ui,sans-serif; --tit:'Anton',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--negro);color:var(--hueso);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(232,50,31,.18),transparent 60%)}
+.wrap{position:relative;z-index:1}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== AVISO DE ENTORNO ===== -->
+<style>
+#aviso{display:none;background:var(--ambar);color:#1a1205;padding:10px 18px;font-size:13.5px;font-weight:600;text-align:center;line-height:1.45}
+#aviso b{font-weight:700}
+</style>
+<div id="aviso"></div>
+
+<!-- ===== PANTALLA DE ACCESO ===== -->
+<style>
+#acceso{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center}
+.cartel{font-family:var(--tit);font-size:clamp(68px,17vw,148px);line-height:.82;letter-spacing:-.02em;text-transform:uppercase}
+.cartel span{color:var(--fuego);display:block}
+.sede{font-family:var(--cond);font-size:clamp(15px,3.5vw,19px);font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gris);margin-top:20px}
+.filo{width:64px;height:3px;background:var(--fuego);margin:30px auto 0}
+.cajon{width:100%;max-width:400px;margin-top:38px}
+.cajon label{display:block;font-family:var(--cond);font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-bottom:10px}
+#codigo{width:100%;background:var(--carbon);border:1px solid var(--borde2);border-radius:9px;color:var(--hueso);
+  padding:17px 16px;font-size:21px;font-weight:600;letter-spacing:.14em;text-align:center;text-transform:uppercase;transition:border-color .15s}
+#codigo::placeholder{color:#4a4a52;letter-spacing:.1em;font-weight:500}
+#codigo:focus{outline:none;border-color:var(--fuego)}
+#entrar{width:100%;margin-top:12px;background:var(--fuego);color:#fff;border-radius:9px;padding:16px;
+  font-family:var(--cond);font-size:17px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:background .15s}
+#entrar:hover:not(:disabled){background:var(--fuego2)}
+#entrar:disabled{opacity:.5;cursor:default}
+#msj{margin-top:16px;font-size:14.5px;font-weight:500;min-height:21px}
+#msj.err{color:var(--fuego2)}
+#msj.esp{color:var(--gris)}
+.ayuda{margin-top:30px;font-size:13.5px;color:var(--gris2);max-width:360px}
+.ayuda a{color:var(--gris);text-decoration:underline;text-underline-offset:3px}
+</style>
+<section id="acceso">
+  <h1 class="cartel">FCC<span>3</span></h1>
+  <div class="sede" id="sede">En vivo desde San Esteban</div>
+  <div class="filo"></div>
+
+  <form class="cajon" id="form">
+    <label for="codigo">Tu código de acceso</label>
+    <input id="codigo" name="codigo" placeholder="FCC3-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="11">
+    <button id="entrar" type="submit">Entrar a la transmisión</button>
+    <div id="msj"></div>
+  </form>
+
+  <p class="ayuda">El código te llegó al correo con el que compraste. Cada código sirve para una sola pantalla. ¿Problemas? Escríbenos a <a href="mailto:simonrovi@gmail.com">simonrovi@gmail.com</a></p>
+</section>
+
+<!-- ===== PANTALLA DEL REPRODUCTOR ===== -->
+<style>
+#sala{display:none;min-height:100vh;flex-direction:column}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;border-bottom:1px solid var(--borde);background:var(--carbon);flex-wrap:wrap}
+.barra-izq{display:flex;align-items:center;gap:13px}
+.logo{font-family:var(--tit);font-size:21px;letter-spacing:-.01em}
+.logo em{color:var(--fuego);font-style:normal}
+.vivo{display:flex;align-items:center;gap:7px;font-family:var(--cond);font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--fuego2)}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--fuego);animation:lat 1.8s ease-in-out infinite}
+@keyframes lat{0%,100%{opacity:1}50%{opacity:.3}}
+.barra-der{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--gris2)}
+#salir{color:var(--gris);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#salir:hover{color:var(--hueso)}
+
+.escenario{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;min-height:0}
+.marco{width:100%;max-width:1180px;position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--borde);border-radius:11px;overflow:hidden}
+.marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#stub{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;text-align:center;
+  background:repeating-linear-gradient(45deg,#0d0d10,#0d0d10 12px,#111115 12px,#111115 24px)}
+#stub .ico{font-size:40px;opacity:.5}
+#stub h2{font-family:var(--cond);font-size:19px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gris)}
+#stub p{font-size:14px;color:var(--gris2);max-width:440px}
+
+/* Marca del comprador sobre el reproductor */
+.sello{position:absolute;z-index:5;pointer-events:none;font-family:var(--cond);font-size:12.5px;font-weight:600;letter-spacing:.1em;
+  color:rgba(255,255,255,.62);text-shadow:0 1px 4px rgba(0,0,0,.9);background:rgba(0,0,0,.3);padding:4px 9px;border-radius:5px;
+  transition:top .9s ease,left .9s ease,right .9s ease,bottom .9s ease}
+
+.pie{padding:14px 18px;border-top:1px solid var(--borde);font-size:12.5px;color:var(--gris2);text-align:center;line-height:1.5}
+</style>
+<section id="sala">
+  <div class="barra">
+    <div class="barra-izq">
+      <div class="logo">FCC<em>3</em></div>
+      <div class="vivo"><span class="punto"></span>En vivo</div>
+    </div>
+    <div class="barra-der">
+      <span id="sesion-txt">Sesión activa</span>
+      <button id="salir">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <div class="escenario">
+    <div class="marco" id="marco">
+      <div id="stub">
+        <div class="ico">▶</div>
+        <h2>Aquí va el reproductor</h2>
+        <p id="stub-txt"></p>
+      </div>
+      <div class="sello" id="sello"></div>
+    </div>
+  </div>
+
+  <div class="pie">Esta transmisión es para uso personal. Tu código queda registrado en pantalla; compartirlo da de baja el acceso.</div>
+</section>
+
+<!-- ===== PANEL DE PRUEBAS ===== -->
+<style>
+#panel{position:fixed;right:14px;bottom:14px;z-index:40;font-size:13px;max-width:290px}
+#panel-tog{background:var(--carbon);border:1px solid var(--borde2);border-radius:8px;padding:8px 13px;font-family:var(--cond);
+  font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);float:right}
+#panel-tog:hover{color:var(--hueso);border-color:var(--borde2)}
+#panel-caja{display:none;clear:both;background:var(--carbon);border:1px solid var(--borde2);border-radius:10px;padding:15px;margin-top:9px}
+#panel-caja h3{font-family:var(--cond);font-size:12.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--gris);margin-bottom:11px}
+#panel-caja .fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--borde)}
+#panel-caja .fila:first-of-type{border-top:none}
+#panel-caja code{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--hueso)}
+.chip{font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.chip.libre{background:rgba(52,199,89,.14);color:var(--verde)}
+.chip.uso{background:rgba(245,165,36,.14);color:var(--ambar)}
+#panel-caja .nota{margin-top:11px;font-size:12px;color:var(--gris2);line-height:1.5}
+#reset{margin-top:10px;width:100%;border:1px solid var(--borde2);border-radius:7px;padding:7px;font-size:12.5px;color:var(--gris)}
+#reset:hover{color:var(--hueso)}
+</style>
+<div id="panel">
+  <button id="panel-tog">Códigos de prueba</button>
+  <div id="panel-caja">
+    <h3>Modo demo</h3>
+    <div id="panel-lista"></div>
+    <p class="nota">Prueba a entrar dos veces con el mismo código para ver el bloqueo por segunda pantalla.</p>
+    <button id="reset">Liberar todas las sesiones</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   CONFIGURACIÓN — esto es lo único que editas
+   ════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  // 'demo' valida contra la lista de abajo, sin backend.
+  // 'produccion' valida contra el Cloudflare Worker.
+  MODO: 'produccion',
+
+  // Pega aquí la URL del Worker cuando lo despliegues.
+  WORKER_URL: 'https://fcc3.simonrovi.workers.dev',
+
+  EVENTO: 'FCC 3',
+  SEDE: 'San Esteban',
+
+  // Solo para modo demo. En producción el ID del stream lo entrega
+  // el Worker DESPUÉS de validar: nunca va escrito en esta página.
+  VIDEO_ID_DEMO: '',
+
+  // Cuántas pantallas simultáneas por código.
+  MAX_PANTALLAS: 1,
+
+  // Cada cuántos segundos la página avisa al Worker que sigue viva.
+  LATIDO_SEG: 45,
+
+  CODIGOS_DEMO: [
+    { codigo:'FCC3-X7K2M', comprador:'Comprador de prueba 1' },
+    { codigo:'FCC3-B4N9P', comprador:'Comprador de prueba 2' },
+    { codigo:'FCC3-Q2W8Z', comprador:'Comprador de prueba 3' }
+  ]
+};
+/* ════════════════════════════════════════════════════════════ */
+
+const $ = id => document.getElementById(id);
+const EN_CLAUDE = /claude\.ai|claudeusercontent|anthropic/i.test(location.hostname);
+
+let estado = { vista:'acceso', codigo:null, comprador:null, sesion:null, videoId:null };
+let latidoId = null, selloId = null;
+
+/* ---- Sesiones en modo demo (viven en este navegador) ---- */
+const LS = 'fcc3_sesiones_demo';
+const leerSes = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
+const grabarSes = s => { try { localStorage.setItem(LS, JSON.stringify(s)); } catch {} };
+
+/* ---- Validación ---- */
+async function validar(codigo){
+  if (CONFIG.MODO === 'produccion' && CONFIG.WORKER_URL){
+    const r = await fetch(CONFIG.WORKER_URL + '/validar', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ codigo })
+    });
+    if (!r.ok) throw new Error('No pudimos verificar tu código. Intenta de nuevo.');
+    return r.json(); // { ok, videoId, comprador, sesion, motivo }
+  }
+
+  // --- demo ---
+  await new Promise(r => setTimeout(r, 550));
+  const hit = CONFIG.CODIGOS_DEMO.find(c => c.codigo === codigo);
+  if (!hit) return { ok:false, motivo:'no_existe' };
+
+  const ses = leerSes();
+  const activas = (ses[codigo] || []).filter(t => Date.now() - t < CONFIG.LATIDO_SEG * 3000);
+  if (activas.length >= CONFIG.MAX_PANTALLAS) return { ok:false, motivo:'en_uso' };
+
+  const id = Math.random().toString(36).slice(2, 10);
+  ses[codigo] = [...activas, Date.now()];
+  grabarSes(ses);
+  return { ok:true, comprador:hit.comprador, sesion:id, videoId:CONFIG.VIDEO_ID_DEMO };
+}
+
+/* ---- Flujo ---- */
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const codigo = $('codigo').value.trim().toUpperCase();
+  const msj = $('msj'), btn = $('entrar');
+  if (!codigo) return;
+
+  btn.disabled = true;
+  msj.className = 'esp'; msj.textContent = 'Verificando tu código…';
+
+  try {
+    const r = await validar(codigo);
+    if (!r.ok){
+      msj.className = 'err';
+      msj.textContent = r.motivo === 'en_uso'
+        ? 'Este código ya está viéndose en otra pantalla. Ciérrala y vuelve a intentar.'
+        : 'Ese código no es válido. Revisa el correo de tu compra.';
+      btn.disabled = false;
+      return;
+    }
+    estado = { vista:'sala', codigo, comprador:r.comprador, sesion:r.sesion, videoId:r.videoId };
+    abrirSala();
+  } catch (err) {
+    msj.className = 'err'; msj.textContent = err.message;
+    btn.disabled = false;
+  }
+});
+
+function abrirSala(){
+  $('acceso').style.display = 'none';
+  $('sala').style.display = 'flex';
+  $('sesion-txt').textContent = estado.comprador || estado.codigo;
+  montarVideo();
+  montarSello();
+  arrancarLatido();
+  guardar();
+}
+
+function montarVideo(){
+  const marco = $('marco'), stub = $('stub');
+  if (EN_CLAUDE || !estado.videoId){
+    stub.style.display = 'flex';
+    $('stub-txt').textContent = EN_CLAUDE
+      ? 'La vista previa de Claude bloquea los iframes externos, así que el video de YouTube no carga aquí. Al publicar esta página en tu dominio aparece el reproductor real. Todo lo demás —códigos, bloqueo de segunda pantalla, marca en pantalla— ya funciona.'
+      : 'Falta definir el ID del stream. En producción lo entrega el Worker al validar el código.';
+    return;
+  }
+  stub.style.display = 'none';
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube.com/embed/${estado.videoId}?autoplay=1&rel=0&modestbranding=1`;
+  f.allow = 'autoplay; encrypted-media; fullscreen';
+  f.allowFullscreen = true;
+  marco.insertBefore(f, $('sello'));
+}
+
+/* Marca del comprador: se mueve de esquina para que no se recorte */
+function montarSello(){
+  const s = $('sello');
+  s.textContent = estado.codigo;
+  const puntos = [
+    {top:'14px',left:'14px',right:'auto',bottom:'auto'},
+    {top:'14px',left:'auto',right:'14px',bottom:'auto'},
+    {top:'auto',left:'auto',right:'14px',bottom:'14px'},
+    {top:'auto',left:'14px',right:'auto',bottom:'14px'}
+  ];
+  let i = 0;
+  const mover = () => Object.assign(s.style, puntos[i++ % 4]);
+  mover();
+  selloId = setInterval(mover, 22000);
+}
+
+function arrancarLatido(){
+  const pulso = () => {
+    if (CONFIG.MODO === 'produccion' && CONFIG.WORKER_URL){
+      fetch(CONFIG.WORKER_URL + '/latido', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ codigo:estado.codigo, sesion:estado.sesion })
+      }).catch(()=>{});
+    } else {
+      const ses = leerSes();
+      ses[estado.codigo] = [Date.now()];
+      grabarSes(ses);
+    }
+  };
+  pulso();
+  latidoId = setInterval(pulso, CONFIG.LATIDO_SEG * 1000);
+}
+
+function cerrar(){
+  if (CONFIG.MODO === 'produccion' && CONFIG.WORKER_URL){
+    fetch(CONFIG.WORKER_URL + '/cerrar', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ codigo:estado.codigo, sesion:estado.sesion })
+    }).catch(()=>{});
+  } else if (estado.codigo){
+    const ses = leerSes(); delete ses[estado.codigo]; grabarSes(ses);
+  }
+  clearInterval(latidoId); clearInterval(selloId);
+  estado = { vista:'acceso', codigo:null, comprador:null, sesion:null, videoId:null };
+  $('sala').style.display = 'none';
+  $('acceso').style.display = 'flex';
+  $('codigo').value = ''; $('msj').textContent = ''; $('entrar').disabled = false;
+  pintarPanel(); guardar();
+}
+$('salir').addEventListener('click', cerrar);
+addEventListener('beforeunload', () => {
+  if (estado.vista === 'sala' && CONFIG.MODO !== 'produccion'){
+    const ses = leerSes(); delete ses[estado.codigo]; grabarSes(ses);
+  }
+});
+
+/* ---- Panel de pruebas ---- */
+$('panel-tog').addEventListener('click', () => {
+  const c = $('panel-caja');
+  c.style.display = c.style.display === 'block' ? 'none' : 'block';
+  pintarPanel();
+});
+function pintarPanel(){
+  const ses = leerSes();
+  $('panel-lista').innerHTML = CONFIG.CODIGOS_DEMO.map(c => {
+    const act = (ses[c.codigo] || []).filter(t => Date.now() - t < CONFIG.LATIDO_SEG * 3000).length;
+    return `<div class="fila"><code>${c.codigo}</code>
+      <span class="chip ${act ? 'uso' : 'libre'}">${act ? 'en uso' : 'libre'}</span></div>`;
+  }).join('');
+}
+$('reset').addEventListener('click', () => { grabarSes({}); pintarPanel(); });
+
+/* ---- Aviso de entorno ---- */
+if (EN_CLAUDE){
+  const a = $('aviso');
+  a.style.display = 'block';
+  a.innerHTML = '<b>Vista previa:</b> el flujo de acceso funciona completo. El video de YouTube solo carga al publicar la página en tu dominio.';
+}
+
+/* ---- Config visible ---- */
+$('sede').textContent = 'En vivo desde ' + CONFIG.SEDE;
+
+/* ---- Sobrevivir a una republicación ---- */
+function guardar(){
+  window.claude?.hot?.snapshot?.(() => ({ v:estado.vista, c:estado.codigo, n:estado.comprador, s:estado.sesion, i:estado.videoId }));
+}
+function arrancar(d){
+  pintarPanel();
+  if (d && d.v === 'sala' && d.c){
+    estado = { vista:'sala', codigo:d.c, comprador:d.n, sesion:d.s, videoId:d.i };
+    abrirSala();
+  } else {
+    guardar();
+  }
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(arrancar) : arrancar(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
