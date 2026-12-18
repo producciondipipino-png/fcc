@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCC 3 — Transmisión en vivo</title>
+<meta name="description" content="Compra tu acceso a la transmisión en vivo de FCC 3 desde San Esteban.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e3121b; --red2:#ff2a2a; --ink:#f1f1f1; --mute:#a8a8ae;
+  --line:rgba(255,255,255,.12); --card:#121212; --bg:#080808;
+  --ok:#2ecc71; --warn:#f5a623;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Oswald',system-ui,sans-serif; font-weight:300;
+  line-height:1.6; min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.envoltura{max-width:620px;margin:0 auto;padding:24px 20px 80px}
+h1,h2,h3{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05}
+h1{font-size:clamp(2.6rem,9vw,4rem)}
+h2{font-size:clamp(1.7rem,5.5vw,2.3rem);margin-bottom:14px;position:relative;padding-left:18px}
+h2::before{content:"";position:absolute;left:0;top:.12em;width:7px;height:.78em;background:var(--red);transform:skewX(-14deg)}
+h3{font-size:1.3rem;margin-bottom:8px}
+p{margin-bottom:14px}
+a{color:var(--red2)}
+
+.cabecera{text-align:center;padding:14px 0 30px;border-bottom:1px solid var(--line);margin-bottom:30px}
+.marca{display:inline-flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.marca strong{font-family:'Bebas Neue',sans-serif;font-size:3.4rem;font-weight:400;letter-spacing:.04em}
+.marca span{font-family:'Bebas Neue',sans-serif;font-size:3.4rem;color:var(--red)}
+.sede{color:var(--mute);font-size:.86rem;letter-spacing:.14em;text-transform:uppercase}
+.cuando{margin-top:14px;font-size:1.05rem}
+.cuando b{color:var(--red2);font-weight:500}
+
+.precio{
+  background:var(--card);border:1px solid var(--line);border-radius:4px;
+  padding:22px;text-align:center;margin-bottom:28px;
+}
+.precio .monto{font-family:'Bebas Neue',sans-serif;font-size:3.6rem;line-height:1;color:var(--ink)}
+.precio .glosa{color:var(--mute);font-size:.9rem}
+
+.opcion{
+  background:var(--card);border:1px solid var(--line);border-radius:4px;
+  padding:20px;margin-bottom:16px;
+}
+.opcion.destacada{border-color:rgba(227,18,27,.5)}
+.etiqueta{
+  display:inline-block;background:var(--red);color:#fff;font-size:.68rem;
+  letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:2px;
+  margin-bottom:10px;font-weight:500;
+}
+.etiqueta.gris{background:#2a2a2a;color:var(--mute)}
+.detalle{color:var(--mute);font-size:.93rem;margin-bottom:16px}
+
+label{display:block;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+input{
+  width:100%;background:#0b0b0b;border:1px solid var(--line);border-radius:3px;
+  color:var(--ink);font-family:inherit;font-size:1rem;padding:11px 13px;margin-bottom:14px;
+}
+input:focus{outline:none;border-color:var(--red)}
+input::placeholder{color:#5a5a60}
+
+button{
+  width:100%;font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:.06em;
+  padding:13px;border:none;border-radius:3px;cursor:pointer;transition:filter .15s;
+}
+button:hover:not(:disabled){filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-rojo{background:var(--red);color:#fff}
+.btn-linea{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-verde{background:#25D366;color:#06281a}
+
+.datos{
+  background:#0b0b0b;border:1px solid var(--line);border-radius:3px;
+  padding:16px;margin:16px 0;font-size:.95rem;
+}
+.datos dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px}
+.datos dt{color:var(--mute);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.datos dd{font-weight:400;word-break:break-word}
+.datos dd.grande{font-size:1.15rem;letter-spacing:.04em}
+
+.aviso{
+  border-left:3px solid var(--warn);background:rgba(245,166,35,.07);
+  padding:12px 14px;margin:16px 0;font-size:.9rem;color:#e8d5b0;
+}
+.aviso.rojo{border-left-color:var(--red);background:rgba(227,18,27,.07);color:#f0c5c7}
+
+.codigo-caja{
+  background:var(--card);border:2px solid var(--red);border-radius:4px;
+  padding:28px 20px;text-align:center;margin:20px 0;
+}
+.codigo{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,10vw,3.2rem);
+  letter-spacing:.12em;color:var(--red2);word-break:break-all;
+}
+.pasos{counter-reset:p;list-style:none;margin:14px 0}
+.pasos li{counter-increment:p;position:relative;padding-left:34px;margin-bottom:11px;font-size:.95rem}
+.pasos li::before{
+  content:counter(p);position:absolute;left:0;top:1px;width:23px;height:23px;
+  background:var(--red);color:#fff;border-radius:50%;display:grid;place-items:center;
+  font-family:'Bebas Neue',sans-serif;font-size:.9rem;
+}
+.pie{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);color:var(--mute);font-size:.84rem;text-align:center}
+.oculto{display:none !important}
+.copiado{color:var(--ok);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="envoltura">
+
+  <header class="cabecera">
+    <div class="marca"><strong>FCC</strong><span>3</span></div>
+    <div class="sede">San Esteban · Región de Valparaíso</div>
+    <div class="cuando">Domingo <b>20 de diciembre</b> · 13:00 h</div>
+  </header>
+
+  <!-- ===== VISTA: COMPRA ===== -->
+  <section id="vista-compra">
+    <div class="precio">
+      <div class="monto" id="precio-visible">$4.990</div>
+      <div class="glosa">Acceso a la transmisión en vivo</div>
+    </div>
+
+    <h2>Tus datos</h2>
+    <p class="detalle">Los necesitamos para emitir tu código de acceso y para encontrarte si algo falla.</p>
+
+    <label for="f-nombre">Nombre y apellido</label>
+    <input id="f-nombre" type="text" autocomplete="name" placeholder="Ej: Carolina Pérez">
+
+    <label for="f-correo">Correo electrónico</label>
+    <input id="f-correo" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.cl">
+
+    <label for="f-fono">Teléfono / WhatsApp</label>
+    <input id="f-fono" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678">
+
+    <div id="error-datos" class="aviso rojo oculto"></div>
+
+    <h2 style="margin-top:30px">Cómo quieres pagar</h2>
+
+    <div class="opcion destacada">
+      <span class="etiqueta">Recomendado</span>
+      <h3>Tarjeta de débito o crédito</h3>
+      <p class="detalle">Recibes tu código al instante, apenas se confirma el pago. No tienes que avisarle a nadie.</p>
+      <button class="btn-rojo" id="btn-tarjeta">Pagar con tarjeta</button>
+      <div id="aviso-tarjeta" class="aviso oculto" style="margin-bottom:0"></div>
+    </div>
+
+    <div class="opcion">
+      <span class="etiqueta gris">Alternativa</span>
+      <h3>Transferencia bancaria</h3>
+      <p class="detalle">Sin comisión, pero el código no es automático: alguien tiene que revisar tu transferencia y enviártelo a mano. Puede demorar.</p>
+      <button class="btn-linea" id="btn-transferencia">Ver datos para transferir</button>
+    </div>
+  </section>
+
+  <!-- ===== VISTA: TRANSFERENCIA ===== -->
+  <section id="vista-transferencia" class="oculto">
+    <h2>Transferencia</h2>
+    <p class="detalle">Transfiere exactamente <b id="monto-transf">$4.990</b> a esta cuenta y después avísanos por WhatsApp para que te enviemos el código.</p>
+
+    <div class="datos">
+      <dl>
+        <dt>Titular</dt><dd id="d-titular"></dd>
+        <dt>RUT</dt><dd id="d-rut"></dd>
+        <dt>Banco</dt><dd id="d-banco"></dd>
+        <dt>Tipo</dt><dd id="d-tipo"></dd>
+        <dt>N° cuenta</dt><dd class="grande" id="d-cuenta"></dd>
+        <dt>Correo</dt><dd id="d-correo"></dd>
+        <dt>Monto</dt><dd class="grande" id="d-monto"></dd>
+      </dl>
+    </div>
+
+    <button class="btn-linea" id="btn-copiar">Copiar los datos</button>
+    <div id="msj-copiado" class="copiado oculto">Datos copiados</div>
+
+    <div class="aviso">
+      Pon tu nombre en el mensaje o comentario de la transferencia. Así la encontramos rápido y tu código sale antes.
+    </div>
+
+    <h3 style="margin-top:26px">Cuando ya transferiste</h3>
+    <ol class="pasos">
+      <li>Guarda el comprobante de la transferencia.</li>
+      <li>Toca el botón de abajo: se abre WhatsApp con el mensaje escrito.</li>
+      <li>Envía el mensaje y adjunta el comprobante.</li>
+      <li>Te respondemos con tu código de acceso.</li>
+    </ol>
+
+    <button class="btn-verde" id="btn-whatsapp">Avisar por WhatsApp</button>
+    <div id="aviso-wsp" class="aviso rojo oculto"></div>
+
+    <button class="btn-linea" style="margin-top:22px" id="btn-volver">Volver</button>
+  </section>
+
+  <!-- ===== VISTA: CÓDIGO ENTREGADO ===== -->
+  <section id="vista-codigo" class="oculto">
+    <h2>Pago confirmado</h2>
+    <p>Este es tu código de acceso. Guárdalo: lo vas a necesitar el domingo para entrar a la transmisión.</p>
+
+    <div class="codigo-caja">
+      <div class="codigo" id="codigo-texto">—</div>
+    </div>
+
+    <button class="btn-linea" id="btn-copiar-codigo">Copiar código</button>
+    <div id="msj-copiado-codigo" class="copiado oculto">Código copiado</div>
+
+    <div class="aviso">
+      También te lo enviamos al correo que registraste. Si no llega en unos minutos, revisa el correo no deseado.
+    </div>
+
+    <h3 style="margin-top:26px">El domingo</h3>
+    <ol class="pasos">
+      <li>Entra a la página de la transmisión desde cualquier dispositivo.</li>
+      <li>Escribe tu código.</li>
+      <li>Listo. El combate parte a las 13:00.</li>
+    </ol>
+
+    <p class="detalle">El código sirve para una pantalla a la vez. Si lo compartes y alguien más lo usa, te vas a quedar fuera.</p>
+  </section>
+
+  <!-- ===== VISTA: ESPERA / ERROR ===== -->
+  <section id="vista-estado" class="oculto">
+    <h2 id="estado-titulo">Procesando</h2>
+    <p id="estado-texto"></p>
+    <button class="btn-linea" style="margin-top:16px" id="btn-reintentar">Volver a la compra</button>
+  </section>
+
+  <footer class="pie">
+    FCC 3 · Gimnasio del Liceo de San Esteban<br>
+    ¿Problemas con tu compra? <a id="pie-wsp" href="https://wa.me/56961711343">Escríbenos por WhatsApp</a>.
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+/* ========================================================================
+   CONFIGURACIÓN — esto es lo único que hay que tocar
+   ======================================================================== */
+const CONFIG = {
+
+  // URL del Cloudflare Worker. Mientras esté vacía, el pago con tarjeta
+  // queda desactivado y solo funciona la transferencia.
+  WORKER_URL: 'https://fcc3.simonrovi.workers.dev',
+
+  PRECIO: 4990,
+
+  // Número de WhatsApp al que llegan los avisos de transferencia.
+  // Formato internacional, sin + ni espacios.
+  WHATSAPP: '56961711343',
+
+  // Datos de la cuenta de destino.
+  CUENTA: {
+    titular : 'Patricio Andrés Moreno Donoso',
+    rut     : '17.837.780-9',
+    banco   : 'BCI / MACH',
+    tipo    : 'Cuenta Vista',
+    numero  : '777017837780',
+    correo  : 'p.morenodonoso@gmail.com'
+  }
+};
+
+/* ======================================================================== */
+
+const $ = s => document.querySelector(s);
+const pesos = n => '$' + n.toLocaleString('es-CL');
+
+const vistas = {
+  compra       : $('#vista-compra'),
+  transferencia: $('#vista-transferencia'),
+  codigo       : $('#vista-codigo'),
+  estado       : $('#vista-estado')
+};
+
+function mostrar(cual){
+  Object.values(vistas).forEach(v => v.classList.add('oculto'));
+  vistas[cual].classList.remove('oculto');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---- Pintar precio y datos bancarios ---- */
+$('#precio-visible').textContent = pesos(CONFIG.PRECIO);
+$('#monto-transf').textContent   = pesos(CONFIG.PRECIO);
+$('#d-monto').textContent        = pesos(CONFIG.PRECIO);
+$('#d-titular').textContent      = CONFIG.CUENTA.titular;
+$('#d-rut').textContent          = CONFIG.CUENTA.rut;
+$('#d-banco').textContent        = CONFIG.CUENTA.banco;
+$('#d-tipo').textContent         = CONFIG.CUENTA.tipo;
+$('#d-cuenta').textContent       = CONFIG.CUENTA.numero;
+$('#d-correo').textContent       = CONFIG.CUENTA.correo;
+if (CONFIG.WHATSAPP) $('#pie-wsp').href = 'https://wa.me/' + CONFIG.WHATSAPP;
+
+/* ---- Validación de los datos del comprador ---- */
+function leerDatos(){
+  const nombre = $('#f-nombre').value.trim();
+  const correo = $('#f-correo').value.trim();
+  const fono   = $('#f-fono').value.trim();
+  const caja   = $('#error-datos');
+
+  if (nombre.length < 3)                 return falla('Escribe tu nombre y apellido.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(correo)) return falla('Revisa tu correo: parece incompleto.');
+  if (fono.replace(/\D/g,'').length < 8)  return falla('Escribe un teléfono de contacto.');
+
+  caja.classList.add('oculto');
+  return { nombre, correo, fono };
+
+  function falla(msj){
+    caja.textContent = msj;
+    caja.classList.remove('oculto');
+    return null;
+  }
+}
+
+/* ---- Pago con tarjeta (Flow, vía Worker) ---- */
+const avisoTarjeta = $('#aviso-tarjeta');
+if (!CONFIG.WORKER_URL){
+  $('#btn-tarjeta').disabled = true;
+  avisoTarjeta.textContent = 'El pago con tarjeta todavía no está conectado. Por ahora usa la transferencia.';
+  avisoTarjeta.classList.remove('oculto');
+}
+
+$('#btn-tarjeta').addEventListener('click', async () => {
+  const datos = leerDatos();
+  if (!datos) return;
+
+  const btn = $('#btn-tarjeta');
+  btn.disabled = true;
+  btn.textContent = 'Conectando con Flow...';
+
+  try {
+    const r = await fetch(CONFIG.WORKER_URL + '/crear-orden', {
+      method : 'POST',
+      headers: {'Content-Type':'application/json'},
+      body   : JSON.stringify(datos)
+    });
+    const data = await r.json();
+    if (!r.ok || !data.url) throw new Error(data.error || 'No se pudo iniciar el pago');
+    // Flow entrega url + token; el pago se abre en su propio sitio.
+    location.href = data.url + '?token=' + encodeURIComponent(data.token);
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'Pagar con tarjeta';
+    avisoTarjeta.textContent = 'No pudimos iniciar el pago: ' + e.message + '. Intenta de nuevo o paga por transferencia.';
+    avisoTarjeta.classList.remove('oculto');
+  }
+});
+
+/* ---- Transferencia ---- */
+$('#btn-transferencia').addEventListener('click', () => {
+  if (!leerDatos()) return;
+  mostrar('transferencia');
+});
+
+$('#btn-volver').addEventListener('click', () => mostrar('compra'));
+
+function textoCuenta(){
+  const c = CONFIG.CUENTA;
+  return [
+    'FCC 3 — Transmisión en vivo',
+    'Titular: ' + c.titular,
+    'RUT: ' + c.rut,
+    'Banco: ' + c.banco,
+    'Tipo: ' + c.tipo,
+    'Cuenta: ' + c.numero,
+    'Correo: ' + c.correo,
+    'Monto: ' + pesos(CONFIG.PRECIO)
+  ].join('\n');
+}
+
+async function copiar(texto, cajaMensaje){
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch {
+    const t = document.createElement('textarea');
+    t.value = texto;
+    t.style.position = 'fixed';
+    t.style.opacity = '0';
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand('copy'); } catch {}
+    document.body.removeChild(t);
+  }
+  cajaMensaje.classList.remove('oculto');
+  setTimeout(() => cajaMensaje.classList.add('oculto'), 2500);
+}
+
+$('#btn-copiar').addEventListener('click', () => copiar(textoCuenta(), $('#msj-copiado')));
+
+$('#btn-whatsapp').addEventListener('click', () => {
+  const datos = leerDatos();
+  if (!datos) { mostrar('compra'); return; }
+
+  if (!CONFIG.WHATSAPP){
+    const a = $('#aviso-wsp');
+    a.textContent = 'Falta configurar el número de WhatsApp de FCC en esta página.';
+    a.classList.remove('oculto');
+    return;
+  }
+
+  const msj =
+    'Hola, transferí la entrada de FCC 3.\n\n' +
+    'Nombre: ' + datos.nombre + '\n' +
+    'Correo: ' + datos.correo + '\n' +
+    'Monto: ' + pesos(CONFIG.PRECIO) + '\n\n' +
+    'Adjunto el comprobante.';
+
+  location.href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent(msj);
+});
+
+/* ---- Copiar el código entregado ---- */
+$('#btn-copiar-codigo').addEventListener('click', () => {
+  copiar($('#codigo-texto').textContent.trim(), $('#msj-copiado-codigo'));
+});
+
+$('#btn-reintentar').addEventListener('click', () => {
+  history.replaceState(null, '', location.pathname);
+  mostrar('compra');
+});
+
+/* ---- Retorno desde Flow ---- */
+/* Flow devuelve al comprador a esta misma página con el token de la orden.
+   Le preguntamos al Worker en qué quedó el pago y mostramos el código.   */
+async function revisarRetorno(){
+  const params = new URLSearchParams(location.search);
+  const token  = params.get('token');
+  if (!token) return;
+
+  mostrar('estado');
+  $('#estado-titulo').textContent = 'Confirmando tu pago';
+  $('#estado-texto').textContent  = 'Un momento, estamos verificando con Flow...';
+
+  if (!CONFIG.WORKER_URL){
+    $('#estado-titulo').textContent = 'Falta configuración';
+    $('#estado-texto').textContent  = 'Esta página todavía no está conectada al servidor de pagos.';
+    return;
+  }
+
+  // El aviso de Flow al Worker y el regreso del comprador son dos caminos
+  // distintos: a veces el comprador llega primero. Reintentamos un rato.
+  for (let intento = 0; intento < 10; intento++){
+    try {
+      const r = await fetch(CONFIG.WORKER_URL + '/estado?token=' + encodeURIComponent(token));
+      const d = await r.json();
+
+      if (d.estado === 'pagado' && d.codigo){
+        $('#codigo-texto').textContent = d.codigo;
+        mostrar('codigo');
+        return;
+      }
+      if (d.estado === 'rechazado'){
+        $('#estado-titulo').textContent = 'El pago no se completó';
+        $('#estado-texto').textContent  = 'No se hizo ningún cobro. Puedes intentarlo de nuevo.';
+        return;
+      }
+    } catch {}
+    await new Promise(r => setTimeout(r, 2000));
+  }
+
+  $('#estado-titulo').textContent = 'Estamos verificando';
+  $('#estado-texto').textContent  = 'El pago está tardando en confirmarse. Si el cobro aparece en tu banco, escríbenos por WhatsApp con el comprobante y te enviamos el código.';
+}
+
+revisarRetorno();
+</script>
+</body>
+</html>
