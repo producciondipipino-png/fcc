@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e3121b">
+<title>FCC 3 — Panel de resultados</title>
+<link rel="icon" href="../img/logo-fcc.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e3121b;--red2:#ff2a2a;--azul:#2f7fd4;--azul2:#4ea2f5;--ok:#1f9e55;
+  --ink:#f1f1f1;--mute:#a8a8ae;--line:rgba(255,255,255,.12);--card:#121212;--bg:#080808;
+  --tit:"Bebas Neue",system-ui,sans-serif;--sans:"Oswald",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;
+  -webkit-font-smoothing:antialiased;padding-bottom:40px}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+
+header{position:sticky;top:0;z-index:10;background:rgba(8,8,8,.96);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:12px;padding:12px 0}
+.head img{height:38px;width:auto}
+.head h1{font-family:var(--tit);font-size:26px;letter-spacing:2px;line-height:1}
+.head p{font-size:11.5px;color:var(--mute);letter-spacing:1.2px;text-transform:uppercase}
+.estado{margin-left:auto;font-size:12px;letter-spacing:1px;color:var(--mute);text-align:right}
+.estado b{display:block;font-family:var(--tit);font-size:21px;color:var(--ink);letter-spacing:1.5px}
+
+/* Entrada de la clave */
+#acceso{padding:48px 0}
+#acceso h2{font-family:var(--tit);font-size:30px;letter-spacing:2px;margin-bottom:8px}
+#acceso p{color:var(--mute);font-size:14px;margin-bottom:20px;max-width:46ch}
+#acceso input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);
+  font-family:var(--sans);font-size:17px;padding:14px 16px;letter-spacing:1px}
+#acceso input:focus{outline:0;border-color:var(--red)}
+#acceso button{margin-top:12px;background:var(--red);color:#fff;font-family:var(--tit);
+  font-size:21px;letter-spacing:2px;padding:12px 30px}
+#acceso .mal{color:var(--red2);font-size:13.5px;margin-top:12px;min-height:18px}
+
+h3.bloque{font-family:var(--tit);font-size:23px;letter-spacing:2px;margin:26px 0 10px;
+  padding-bottom:6px;border-bottom:2px solid var(--red)}
+
+.pelea{background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.pelea.lista{border-color:rgba(31,158,85,.5)}
+.pelea .cab{display:flex;align-items:center;gap:9px;padding:7px 12px;
+  background:rgba(255,255,255,.04);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.pelea .cab b{font-family:var(--tit);font-size:17px;color:var(--ink);letter-spacing:1px}
+.pelea .cab .n{margin-left:auto;letter-spacing:1px}
+
+.lados{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.lado{background:var(--card);padding:15px 11px;text-align:left;display:flex;flex-direction:column;
+  gap:3px;min-height:74px;justify-content:center;transition:background .12s}
+.lado .esq{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mute)}
+.lado .nm{font-family:var(--tit);font-size:20px;letter-spacing:.6px;line-height:1.05}
+.lado.roja .esq{color:var(--red2)}
+.lado.azul .esq{color:var(--azul2)}
+.lado:active{background:#1c1c1c}
+.lado.gana{background:rgba(31,158,85,.22)}
+.lado.gana .nm::after{content:" ✓";color:var(--ok)}
+.lado.pierde{opacity:.42}
+
+.extra{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+.extra .et{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.chip{background:transparent;border:1px solid var(--line);color:#cfcfcf;font-size:12px;
+  letter-spacing:.8px;padding:6px 11px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip.gris.on{background:#444;border-color:#555}
+.aviso{padding:8px 12px;font-size:12.5px;color:var(--red2);border-top:1px solid var(--line)}
+
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);
+  color:var(--mute);font-size:12.5px;line-height:1.7}
+footer button{background:none;color:var(--mute);text-decoration:underline;font-size:12.5px;padding:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);
+  background:var(--ok);color:#fff;font-family:var(--tit);font-size:19px;letter-spacing:1.5px;
+  padding:9px 22px 6px;transition:transform .22s;z-index:30;max-width:92vw;text-align:center}
+.toast.ver{transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red)}
+.cargando{padding:40px 0;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <img src="../img/logo-fcc.webp" alt="FCC">
+    <div>
+      <h1>Resultados</h1>
+      <p>FCC 3 · San Esteban</p>
+    </div>
+    <div class="estado" id="estado" hidden><b id="hechos">0</b><span>de <span id="total">0</span> listos</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="acceso">
+    <h2>Clave de administrador</h2>
+    <p>Es la misma clave que inventaste al configurar Cloudflare. Queda guardada en
+       este teléfono, así que la escribes una sola vez.</p>
+    <input id="clave" type="password" inputmode="text" autocomplete="off"
+           placeholder="Clave" aria-label="Clave de administrador">
+    <br><button id="entrar">Entrar</button>
+    <div class="mal" id="mal"></div>
+  </section>
+
+  <section id="tablero" hidden>
+    <div class="cargando" id="cargando">Cargando la cartelera…</div>
+    <div id="lista"></div>
+    <footer>
+      <p>Toca al peleador que ganó y se guarda al instante. El método y el round
+         son opcionales — si no los pones, igual aparece el ganador en la app.</p>
+      <p>Para corregir, toca al otro peleador. Para dejarlo sin resultado,
+         toca «Sin resultado».</p>
+      <p style="margin-top:10px"><button id="salir">Olvidar la clave en este teléfono</button></p>
+    </footer>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WORKER = 'https://fcc3.simonrovi.workers.dev';
+const $ = id => document.getElementById(id);
+const ESC = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const METODOS = ['KO/TKO','Sumisión','Decisión','Dec. unánime','Dec. dividida','Abandono','Descalificación'];
+const ROUNDS  = ['R1','R2','R3'];
+
+let CLAVE = '';
+let PELEAS = [];          // {n, bloque, hora, peso, nota, roja:{...}, azul:{...}}
+let RES = {};             // { "1": {g,m,rd,t} }
+
+const guardarClave = v => { try { localStorage.setItem('fcc-clave', v); } catch {} };
+const leerClave    = () => { try { return localStorage.getItem('fcc-clave') || ''; } catch { return ''; } };
+const borrarClave  = () => { try { localStorage.removeItem('fcc-clave'); } catch {} };
+
+let tT;
+function toast(txt, malo){
+  const t = $('toast');
+  t.textContent = txt;
+  t.classList.toggle('err', !!malo);
+  t.classList.add('ver');
+  clearTimeout(tT);
+  tT = setTimeout(() => t.classList.remove('ver'), malo ? 4200 : 1500);
+}
+
+/* ---------- Carga ---------- */
+async function traerPeleas(){
+  const r = await fetch('../data/peleadores.json?t=' + Date.now());
+  if (!r.ok) throw new Error('No se pudo leer la cartelera');
+  const pel = await r.json();
+
+  const porCombate = new Map();
+  pel.filter(p => p.combate).forEach(p => {
+    if (!porCombate.has(p.combate)) porCombate.set(p.combate, []);
+    porCombate.get(p.combate).push(p);
+  });
+
+  PELEAS = [...porCombate.keys()].sort((a,b) => a-b).map(n => {
+    const en = porCombate.get(n);
+    const roja = en.find(p => p.esquina === 'roja') || en[0];
+    const azul = en.find(p => p.esquina === 'azul') || en[1];
+    return { n, bloque: roja?.bloque || '', hora: roja?.hora || '',
+             peso: roja?.peso || '', nota: roja?.nota || '', roja, azul };
+  });
+}
+
+async function traerResultados(){
+  try {
+    const r = await fetch(WORKER + '/resultados?t=' + Date.now(), { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.ok) RES = d.resultados || {};
+  } catch {
+    toast('No se pudieron leer los resultados guardados', true);
+  }
+}
+
+/* ---------- Guardar ---------- */
+async function guardar(n, cambios){
+  const cuerpo = Object.assign({ combate: n }, cambios);
+  let r, d;
+  try {
+    r = await fetch(WORKER + '/resultado', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Clave-Admin': CLAVE },
+      body: JSON.stringify(cuerpo),
+    });
+    d = await r.json();
+  } catch {
+    toast('Sin conexión. No se guardó.', true);
+    return false;
+  }
+  if (r.status === 401){
+    toast('La clave ya no sirve', true);
+    return false;
+  }
+  if (!d || !d.ok){
+    toast((d && d.error) || 'No se pudo guardar', true);
+    return false;
+  }
+  RES = d.resultados || {};
+  return true;
+}
+
+/* ---------- Dibujo ---------- */
+function marcador(){
+  const hechos = PELEAS.filter(p => RES[p.n] && RES[p.n].g !== 'sin').length;
+  $('hechos').textContent = hechos;
+  $('total').textContent = PELEAS.length;
+  $('estado').hidden = false;
+}
+
+function pintar(){
+  let html = '', bloque = null;
+  PELEAS.forEach(p => {
+    if (p.bloque !== bloque){
+      html += `<h3 class="bloque">${ESC(p.bloque)}</h3>`;
+      bloque = p.bloque;
+    }
+    const r = RES[p.n] || null;
+    const g = r ? r.g : '';
+    const clase = (quien) => g === quien ? ' gana'
+      : (g && g !== 'sin' && g !== 'empate') ? ' pierde' : '';
+
+    const lado = (p2, quien) => p2 ? `
+      <button class="lado ${quien}${clase(quien)}" data-ganador="${p.n}|${quien}">
+        <span class="esq">Esquina ${quien}</span>
+        <span class="nm">${ESC(p2.nombre)}</span>
+      </button>` : '<div class="lado"></div>';
+
+    const chip = (txt, activo, dato, gris) =>
+      `<button class="chip${gris ? ' gris' : ''}${activo ? ' on' : ''}" data-${dato}="${p.n}|${ESC(txt)}">${ESC(txt)}</button>`;
+
+    html += `<div class="pelea${r && g !== 'sin' ? ' lista' : ''}">
+      <div class="cab">
+        <b>${ESC(p.hora)}</b> ${ESC(p.peso)}
+        ${p.nota ? '· ' + ESC(p.nota) : ''}
+        <span class="n">Combate ${p.n}</span>
+      </div>
+      <div class="lados">${lado(p.roja,'roja')}${lado(p.azul,'azul')}</div>
+      ${g && g !== 'sin' ? `<div class="extra">
+        <span class="et">Método</span>
+        ${METODOS.map(m => chip(m, r.m === m, 'metodo')).join('')}
+      </div>
+      <div class="extra">
+        <span class="et">Round</span>
+        ${ROUNDS.map(x => chip(x, r.rd === x, 'round')).join('')}
+        ${chip('Empate', g === 'empate', 'ganador2', true)}
+        ${chip('Sin resultado', false, 'ganador2', true)}
+      </div>` : `<div class="extra">
+        ${chip('Empate', g === 'empate', 'ganador2', true)}
+      </div>`}
+    </div>`;
+  });
+  $('lista').innerHTML = html;
+  $('cargando').hidden = true;
+  marcador();
+}
+
+/* ---------- Toques ---------- */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-ganador], [data-ganador2], [data-metodo], [data-round]');
+  if (!b) return;
+
+  const d = b.dataset;
+  const crudo = d.ganador || d.ganador2 || d.metodo || d.round;
+  const [nTxt, valor] = crudo.split('|');
+  const n = parseInt(nTxt, 10);
+  const actual = RES[n] || {};
+
+  let cambios;
+  if (d.ganador)       cambios = { ganador: valor, metodo: actual.m || '', round: actual.rd || '' };
+  else if (d.ganador2) cambios = valor === 'Sin resultado'
+                                   ? { borrar: true }
+                                   : { ganador: 'empate', metodo: actual.m || '', round: actual.rd || '' };
+  else if (d.metodo)   cambios = { ganador: actual.g, metodo: actual.m === valor ? '' : valor, round: actual.rd || '' };
+  else                 cambios = { ganador: actual.g, metodo: actual.m || '', round: actual.rd === valor ? '' : valor };
+
+  b.disabled = true;
+  const bien = await guardar(n, cambios);
+  b.disabled = false;
+  if (bien){
+    pintar();
+    toast('Guardado');
+  }
+});
+
+/* ---------- Acceso ---------- */
+async function arrancar(clave){
+  CLAVE = clave;
+  $('acceso').hidden = true;
+  $('tablero').hidden = false;
+  try {
+    await traerPeleas();
+    await traerResultados();
+    pintar();
+  } catch (e){
+    $('cargando').textContent = 'No se pudo cargar la cartelera. Revisa la conexión y recarga.';
+  }
+}
+
+$('entrar').addEventListener('click', async () => {
+  const v = $('clave').value.trim();
+  if (!v){ $('mal').textContent = 'Escribe la clave.'; return; }
+  $('mal').textContent = 'Comprobando…';
+  // Se prueba con una escritura inofensiva: borrar un combate que no existe.
+  let r;
+  try {
+    r = await fetch(WORKER + '/resultado', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Clave-Admin': v },
+      body: JSON.stringify({ combate: 199, borrar: true }),
+    });
+  } catch {
+    $('mal').textContent = 'Sin conexión con el servidor.';
+    return;
+  }
+  if (r.status === 401){ $('mal').textContent = 'Clave incorrecta.'; return; }
+  if (!r.ok){ $('mal').textContent = 'El servidor respondió con un error.'; return; }
+  $('mal').textContent = '';
+  guardarClave(v);
+  arrancar(v);
+});
+
+$('clave').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrar').click(); });
+
+$('salir').addEventListener('click', () => {
+  borrarClave();
+  location.reload();
+});
+
+// Si la clave ya está guardada, se entra directo.
+const guardada = leerClave();
+if (guardada) arrancar(guardada);
+
+// Mientras el panel está abierto se refresca por si alguien más marcó algo.
+setInterval(async () => {
+  if ($('tablero').hidden) return;
+  if (document.hidden) return;
+  await traerResultados();
+  pintar();
+}, 30000);
+</script>
+</body>
+</html>
