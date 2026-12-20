@@ -17,7 +17,7 @@ const BASE = [
   './data/noticias.json',
   './data/peleadores.json',
   './img/logo-fcc.webp',
-  './img/icono-192.png',
+  './img/icono-192.webp',
 ];
 
 self.addEventListener('install', e => {
