@@ -110,7 +110,7 @@ nav button[aria-current="true"]{background:var(--red);border-color:var(--red);co
 .vivo-cab h2{font-family:var(--tit);font-size:clamp(28px,4.4vw,40px);letter-spacing:1.5px;margin:0;padding:0}
 .vivo-cab h2::before{display:none}
 .punto-vivo{width:13px;height:13px;border-radius:50%;background:var(--red);flex:none;
-  animation:latevivo 1.9s ease-in-out infinite}
+  animation:none}.punto-vivo.latiendo{background:var(--red);animation:latevivo 1.9s ease-in-out infinite}.punto-vivo.espera{background:var(--mute)}
 @keyframes latevivo{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.78)}}
 .vivo-ev{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mute)}
 .vivo-marco{position:relative;width:100%;aspect-ratio:16/9;background:#000;
@@ -121,8 +121,8 @@ nav button[aria-current="true"]{background:var(--red);border-color:var(--red);co
 
 <div id="envivo" hidden>
   <div class="vivo-cab">
-    <span class="punto-vivo"></span>
-    <h2>En vivo</h2>
+    <span class="punto-vivo espera" id="vivo-punto"></span>
+    <h2 id="vivo-tit">Transmisión</h2>
     <span class="vivo-ev" id="vivo-ev"></span>
   </div>
   <div class="vivo-marco" id="vivo-marco"></div>
@@ -435,9 +435,9 @@ const hChile = i => { const d = new Date(i); return isNaN(d) ? '' : d.toLocaleTi
   }
 
   const d = new Date(e.fecha_iso);
-  $('vivo-pie').textContent = isNaN(d)
+  const ini=new Date(e.exhibicion_iso||e.fecha_iso), alAire=!isNaN(ini)&&Date.now()>=ini.getTime(); $('vivo-punto').classList.toggle('latiendo',alAire); $('vivo-punto').classList.toggle('espera',!alAire); $('vivo-tit').textContent=alAire?'En vivo':'Transmisión'; if(alAire&&window.__vt){clearInterval(window.__vt);window.__vt=null} if(!alAire&&!window.__vt)window.__vt=setInterval(pintarEnVivo,60000); $('vivo-pie').textContent = isNaN(d)
     ? 'Transmisión gratuita desde la app de FCC.'
-    : 'Transmisión gratuita. El combate empieza a las ' +
+    : alAire ? 'Transmisión gratuita. El combate empieza a las ' + hChile(e.fecha_iso) + ' h.' : 'Transmisión gratuita desde la app. Se abre a las ' + hChile(e.exhibicion_iso||e.fecha_iso) + ' h; el combate empieza a las ' +
       hChile(e.fecha_iso) + ' h.';
 }
 
