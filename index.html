@@ -409,7 +409,7 @@ function pintarPeleadores(){
     </button>`).join('');
 }
 
-function pintarEnVivo(){
+const hChile = i => { const d = new Date(i); return isNaN(d) ? '' : d.toLocaleTimeString('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',hour12:false}); };function pintarEnVivo(){
   const e = D.evento?.evento || {};
   const caja = $('envivo');
   if (!caja) return;
@@ -438,17 +438,17 @@ function pintarEnVivo(){
   $('vivo-pie').textContent = isNaN(d)
     ? 'Transmisión gratuita desde la app de FCC.'
     : 'Transmisión gratuita. El combate empieza a las ' +
-      String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ' h.';
+      hChile(e.fecha_iso) + ' h.';
 }
 
 function pintarEvento(){
   const e = D.evento?.evento || {};
   const d = new Date(e.fecha_iso);
   const cuando = isNaN(d) ? '' :
-    `${d.getDate()} de ${MESES[d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} h`;
+    `${d.getDate()} de ${MESES[d.getMonth()]}, ${hChile(e.fecha_iso)} h`;
   const ex = new Date(e.exhibicion_iso);
   $('datos-evento').innerHTML = `
-    <div><h3>Cuándo</h3><p>${ESC(cuando)}</p>${!isNaN(ex) ? `<p>Exhibición desde las ${String(ex.getHours()).padStart(2,'0')}:${String(ex.getMinutes()).padStart(2,'0')} h</p>` : ''}</div>
+    <div><h3>Cuándo</h3><p>${ESC(cuando)}</p>${!isNaN(ex) ? `<p>Exhibición desde las ${hChile(e.exhibicion_iso)} h</p>` : ''}</div>
     <div><h3>Dónde</h3><p>${ESC(e.lugar||'')}</p><p>${ESC(e.ciudad||'')}</p></div>
     <div><h3>Cómo verlo</h3>
       ${e.video_id ? '<p>Transmisión gratuita, en vivo desde esta misma app. Entra a Noticias el día del evento y el reproductor está arriba.</p>'
