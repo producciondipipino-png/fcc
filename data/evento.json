@@ -1,5 +1,5 @@
 {
-  "demo": true,
+  "demo": false,
   "evento": {
     "nombre": "FCC 3",
     "fecha_iso": "2026-12-20T13:00:00-03:00",
@@ -8,7 +8,13 @@
     "ciudad": "San Esteban, Región de Valparaíso",
     "streaming_url": "",
     "entradas_url": "",
-    "video_id": "knaSbgplcoI"
+    "video_id": "knaSbgplcoI",
+    "termino_aprox": "20:45",
+    "entradas": {
+      "preventa": "$12.000",
+      "puerta": "$15.000",
+      "punto": "TOLIV"
+    }
   },
   "redes": {
     "instagram": "",
@@ -29,11 +35,25 @@
       "url": ""
     },
     {
-      "nombre": "Municipalidad de San Esteban",
+      "nombre": "UPO",
+      "url": ""
+    },
+    {
+      "nombre": "Hoteles MW",
+      "url": ""
+    },
+    {
+      "nombre": "Imprenta Sara",
       "url": ""
     },
     {
       "nombre": "Smile Harmony",
+      "url": ""
+    }
+  ],
+  "colabora": [
+    {
+      "nombre": "Municipalidad de San Esteban",
       "url": ""
     }
   ]
