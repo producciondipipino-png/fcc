@@ -11,6 +11,12 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="img/logo-fcc.webp">
 <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e3121b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="FCC">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
@@ -74,6 +80,27 @@ nav button[aria-current="true"]{background:var(--red);border-color:var(--red);co
     </nav>
   </div>
 </header>
+
+<style>
+#instalar{display:none;background:linear-gradient(90deg,rgba(227,18,27,.18),rgba(227,18,27,.04));
+  border-top:1px solid rgba(227,18,27,.45);border-bottom:1px solid rgba(227,18,27,.45)}
+#instalar.ver{display:block}
+#instalar .in{display:flex;align-items:center;gap:14px;padding:11px 0;flex-wrap:wrap}
+#instalar p{flex:1 1 260px;font-size:13.5px;color:#e8e8ea;line-height:1.5;margin:0}
+#instalar b{color:#fff}
+#instalar button{font-family:var(--sans);font-size:13px;letter-spacing:1.2px;font-weight:700;
+  text-transform:uppercase;padding:9px 20px;background:var(--red);color:#fff;border:0;cursor:pointer}
+#instalar button:hover{background:var(--red2)}
+#instalar .no{background:none;color:var(--mute);padding:9px 6px;font-weight:400;letter-spacing:1px}
+#instalar .no:hover{background:none;color:var(--ink)}
+</style>
+<div id="instalar">
+  <div class="wrap in">
+    <p id="instalar-txt"></p>
+    <button id="instalar-si" hidden>Instalar</button>
+    <button class="no" id="instalar-no">Ahora no</button>
+  </div>
+</div>
 
 <main class="wrap" id="main">
 
@@ -495,6 +522,7 @@ function pintarEvento(){
     <div><h3>Cómo verlo</h3>
       ${e.video_id ? '<p>Transmisión gratuita, en vivo desde esta misma app. Entra a Noticias el día del evento y el reproductor está arriba.</p>'
         : '<p>La transmisión aparece aquí cuando esté disponible.</p>'}
+      <p style="margin-top:10px">Puedes instalar FCC en tu teléfono: en Android, desde el menú del navegador, «Instalar aplicación». En iPhone, con el botón Compartir de Safari y «Añadir a pantalla de inicio».</p>
       ${e.entradas_url ? `<p style="margin-top:10px"><a href="${ESC(e.entradas_url)}" target="_blank" rel="noopener" style="text-decoration:underline">Entradas presenciales</a></p>` : ''}
     </div>
     ${ent ? `<div><h3>Entradas</h3>
@@ -629,6 +657,85 @@ function arrancarReloj(iso){
     }
     setTimeout(tic, 20000);
   })();
+}
+
+/* ---------- Instalar la app ---------- */
+/* En Android y en el computador el navegador avisa cuando la app se puede
+   instalar y nos deja abrir el cuadro de instalación. En iPhone no existe
+   ese aviso: hay que explicarle a la persona dónde tocar. */
+(function instalable(){
+  const barra = $('instalar'), txt = $('instalar-txt');
+  const si = $('instalar-si'), no = $('instalar-no');
+  if (!barra) return;
+
+  const recordar = {
+    leer(){ try { return localStorage.getItem('fcc-instalar') } catch { return null } },
+    guardar(v){ try { localStorage.setItem('fcc-instalar', v) } catch {} }
+  };
+
+  const yaEstaInstalada = matchMedia('(display-mode: standalone)').matches
+    || matchMedia('(display-mode: fullscreen)').matches
+    || navigator.standalone === true;
+  if (yaEstaInstalada || recordar.leer() === 'no') return;
+
+  const mostrar = (html, conBoton) => {
+    txt.innerHTML = html;
+    si.hidden = !conBoton;
+    barra.classList.add('ver');
+  };
+
+  no.addEventListener('click', () => {
+    barra.classList.remove('ver');
+    recordar.guardar('no');
+  });
+
+  let evento = null;
+  addEventListener('beforeinstallprompt', ev => {
+    ev.preventDefault();
+    evento = ev;
+    mostrar('<b>Instala la app de FCC.</b> Queda en tu pantalla de inicio y entras directo a la transmisión.', true);
+  });
+
+  si.addEventListener('click', async () => {
+    if (!evento) return;
+    si.disabled = true;
+    try {
+      evento.prompt();
+      const { outcome } = await evento.userChoice;
+      if (outcome === 'accepted'){ barra.classList.remove('ver'); recordar.guardar('si'); }
+    } catch {}
+    si.disabled = false;
+    evento = null;
+  });
+
+  addEventListener('appinstalled', () => {
+    barra.classList.remove('ver');
+    recordar.guardar('si');
+    toast('App instalada');
+  });
+
+  // iPhone y iPad: Safari no dispara el aviso, así que se indica el camino.
+  const ua = navigator.userAgent;
+  const esApple = /iPad|iPhone|iPod/.test(ua)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (esApple){
+    const enSafari = !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    setTimeout(() => {
+      if (barra.classList.contains('ver')) return;
+      mostrar(enSafari
+        ? '<b>Instala la app de FCC.</b> Toca el botón Compartir de Safari y elige «Añadir a pantalla de inicio».'
+        : '<b>Instala la app de FCC.</b> Abre esta página en Safari, toca Compartir y elige «Añadir a pantalla de inicio».',
+        false);
+    }, 2500);
+  }
+})();
+
+/* El service worker deja la app instalable y que abra sin conexión.
+   Si falla, la app funciona igual: no es indispensable. */
+if ('serviceWorker' in navigator){
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
 }
 
 cargar();
