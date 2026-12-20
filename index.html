@@ -139,6 +139,12 @@ nav button[aria-current="true"]{background:var(--red);border-color:var(--red);co
 <!-- ===== CARTELERA ===== -->
 <style>
 .combate{background:var(--card);border:1px solid var(--line);margin-bottom:16px;overflow:hidden}
+h3.bloque{font-family:var(--tit);font-size:clamp(22px,3vw,28px);letter-spacing:2px;color:var(--ink);margin:38px 0 14px;padding-bottom:7px;border-bottom:2px solid var(--red);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h3.bloque em{font-style:normal;font-family:var(--sans);font-size:12px;letter-spacing:1.5px;color:var(--mute);text-transform:uppercase;font-weight:600;white-space:nowrap}
+h3.bloque:first-child{margin-top:10px}
+.etq{font-style:normal;background:var(--red);color:#fff;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:1.2px;padding:3px 8px;margin-right:9px;text-transform:uppercase}
+.combate-cab .hr{color:var(--ink)}
+.combate-cab .sep{color:var(--mute);margin:0 7px}
 .combate-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 18px;background:rgba(227,18,27,.1);border-bottom:1px solid var(--line)}
 .combate-cab span{font-family:var(--tit);font-size:19px;letter-spacing:2px}
 .combate-cab .peso{color:var(--mute);font-family:var(--sans);font-size:13px;letter-spacing:1px}
@@ -370,29 +376,50 @@ function pintarNoticias(){
 function pintarCartelera(){
   const activos = D.peleadores.filter(p => p.activo !== false && p.combate);
   const nums = [...new Set(activos.map(p => p.combate))].sort((a,b) => a-b);
+  const lead = $('cartelera-lead');
+  if (lead && nums.length) lead.textContent =
+    nums.length + ' combates. Los horarios son estimados y dependen del desarrollo del evento.';
   if (!nums.length){
-    $('lista-combates').innerHTML = '<p class="vacio">La cartelera aún no está publicada.</p>';
+    $('lista-combates').innerHTML = '<p class="vacio">La cartelera a\u00fan no est\u00e1 publicada.</p>';
     return;
   }
-  $('lista-combates').innerHTML = nums.map(num => {
-    const en = activos.filter(p => p.combate === num);
-    const roja = en.find(p => p.esquina === 'roja') || en[0];
-    const azul = en.find(p => p.esquina === 'azul') || en[1];
-    const lado = (p, cls) => p ? `
+  const lado = (p, cls) => p ? `
       <button class="lado ${cls}" data-peleador="${ESC(p.id)}">
         ${retrato(p)}
         <span>
           <span class="nm">${ESC(p.nombre)}</span>
-          ${p.apodo ? `<span class="ap">«${ESC(p.apodo)}»</span><br>` : '<br>'}
-          <span class="rc">${ESC(p.record||'')}${p.equipo ? ' · ' + ESC(p.equipo) : ''}</span>
+          ${p.apodo ? `<span class="ap">\u00ab${ESC(p.apodo)}\u00bb</span><br>` : '<br>'}
+          <span class="rc">${ESC(p.record||'')}${p.equipo ? ' \u00b7 ' + ESC(p.equipo) : ''}</span>
         </span>
       </button>` : '<div></div>';
-    return `<div class="combate">
-      <div class="combate-cab"><span>Combate ${num}</span>
-        <span class="peso">${ESC(roja?.disciplina||'')}${roja?.peso ? ' · ' + ESC(roja.peso) : ''}</span></div>
+
+  // Cu\u00e1ntos combates tiene cada bloque, para el contador del t\u00edtulo.
+  const porBloque = {};
+  nums.forEach(n => {
+    const b = activos.find(p => p.combate === n)?.bloque || '';
+    porBloque[b] = (porBloque[b] || 0) + 1;
+  });
+
+  let html = '', bloqueActual = null;
+  nums.forEach(num => {
+    const en = activos.filter(p => p.combate === num);
+    const roja = en.find(p => p.esquina === 'roja') || en[0];
+    const azul = en.find(p => p.esquina === 'azul') || en[1];
+    const bl = roja?.bloque || '';
+    if (bl !== bloqueActual){
+      const c = porBloque[bl] || 0;
+      html += `<h3 class="bloque">${ESC(bl)}<em>${c} ${c === 1 ? 'combate' : 'combates'}</em></h3>`;
+      bloqueActual = bl;
+    }
+    html += `<div class="combate">
+      <div class="combate-cab">
+        <span><b class="hr">${ESC(roja?.hora || '')}</b><span class="sep">\u00b7</span>${ESC(roja?.peso || '')}</span>
+        <span class="peso">${roja?.nota ? `<em class="etq">${ESC(roja.nota)}</em>` : ''}Combate ${num}</span>
+      </div>
       <div class="vs">${lado(roja,'izq')}<div class="vs-sep">VS</div>${lado(azul,'der')}</div>
     </div>`;
-  }).join('');
+  });
+  $('lista-combates').innerHTML = html;
 }
 
 function pintarPeleadores(){
@@ -400,13 +427,27 @@ function pintarPeleadores(){
     $('lista-peleadores').innerHTML = '<p class="vacio">Todavía no hay peleadores cargados.</p>';
     return;
   }
-  $('lista-peleadores').innerHTML = D.peleadores.map(p => `
+  const tarjeta = p => `
     <button class="pel-card" data-peleador="${ESC(p.id)}">
       ${retrato(p)}
       <span class="nm">${ESC(p.nombre)}</span>
-      <span class="dt">${ESC(p.record||'')}${p.peso ? ' · ' + ESC(p.peso) : ''}</span>
-      <span class="dt">${ESC(p.disciplina||'')}</span>
-    </button>`).join('');
+      <span class="dt">${ESC(p.peso||'')}${p.hora ? ' · ' + ESC(p.hora) + ' h' : ''}</span>
+      <span class="dt">${ESC(p.record || (p.rival ? 'vs ' + p.rival : ''))}</span>
+    </button>`;
+  // Se agrupan por bloque, respetando el orden de la cartelera.
+  const cont = $('lista-peleadores');
+  const bloques = [...new Set(D.peleadores.map(p => p.bloque || ''))].filter(Boolean);
+  if (bloques.length){
+    cont.classList.remove('pel-rejilla');
+    cont.innerHTML = bloques.map(b => {
+      const en = D.peleadores.filter(p => (p.bloque || '') === b);
+      return `<h3 class="bloque">${ESC(b)}<em>${en.length} peleadores</em></h3>
+        <div class="pel-rejilla">${en.map(tarjeta).join('')}</div>`;
+    }).join('');
+    return;
+  }
+  cont.classList.add('pel-rejilla');
+  cont.innerHTML = D.peleadores.map(tarjeta).join('');
 }
 
 const hChile = i => { const d = new Date(i); return isNaN(d) ? '' : d.toLocaleTimeString('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',hour12:false}); };function pintarEnVivo(){
@@ -447,16 +488,22 @@ function pintarEvento(){
   const cuando = isNaN(d) ? '' :
     `${d.getDate()} de ${MESES[d.getMonth()]}, ${hChile(e.fecha_iso)} h`;
   const ex = new Date(e.exhibicion_iso);
+  const ent = e.entradas;
   $('datos-evento').innerHTML = `
-    <div><h3>Cuándo</h3><p>${ESC(cuando)}</p>${!isNaN(ex) ? `<p>Exhibición desde las ${hChile(e.exhibicion_iso)} h</p>` : ''}</div>
+    <div><h3>Cuándo</h3><p>${ESC(cuando)}</p>${!isNaN(ex) ? `<p>Exhibición desde las ${hChile(e.exhibicion_iso)} h</p>` : ''}${e.termino_aprox ? `<p>Término aproximado ${ESC(e.termino_aprox)} h</p>` : ''}</div>
     <div><h3>Dónde</h3><p>${ESC(e.lugar||'')}</p><p>${ESC(e.ciudad||'')}</p></div>
     <div><h3>Cómo verlo</h3>
       ${e.video_id ? '<p>Transmisión gratuita, en vivo desde esta misma app. Entra a Noticias el día del evento y el reproductor está arriba.</p>'
         : '<p>La transmisión aparece aquí cuando esté disponible.</p>'}
       ${e.entradas_url ? `<p style="margin-top:10px"><a href="${ESC(e.entradas_url)}" target="_blank" rel="noopener" style="text-decoration:underline">Entradas presenciales</a></p>` : ''}
-    </div>`;
+    </div>
+    ${ent ? `<div><h3>Entradas</h3>
+      ${ent.preventa ? `<p>Preventa ${ESC(ent.preventa)}</p>` : ''}
+      ${ent.puerta ? `<p>En puerta ${ESC(ent.puerta)}</p>` : ''}
+      ${ent.punto ? `<p>A la venta en ${ESC(ent.punto)}</p>` : ''}
+    </div>` : ''}`;
 
-  const a = D.evento?.auspiciadores || [];
+  const a = [...(D.evento?.colabora || []), ...(D.evento?.auspiciadores || [])];
   $('lista-ausp').innerHTML = a.length
     ? a.map(x => x.url
         ? `<a href="${ESC(x.url)}" target="_blank" rel="noopener">${ESC(x.nombre)}</a>`
@@ -469,9 +516,14 @@ function verPeleador(id){
   const p = pelPorId(id);
   if (!p) return irA('peleadores');
   const rel = notDePeleador(id);
+  const totalC = new Set(D.peleadores.filter(x => x.combate).map(x => x.combate)).size;
   const campos = [
-    ['Récord', p.record], ['Peso', p.peso], ['Edad', p.edad ? p.edad + ' años' : ''],
-    ['Disciplina', p.disciplina], ['Equipo', p.equipo], ['Ciudad', p.ciudad]
+    ['Categoría', p.bloque || p.disciplina], ['Peso', p.peso],
+    ['Esquina', p.esquina === 'roja' ? 'Roja' : p.esquina === 'azul' ? 'Azul' : ''],
+    ['Rival', p.rival], ['Horario estimado', p.hora ? p.hora + ' h' : ''],
+    ['Combate', p.combate ? 'N° ' + p.combate + (totalC ? ' de ' + totalC : '') : ''],
+    ['Tipo', p.nota], ['Récord', p.record], ['Edad', p.edad ? p.edad + ' años' : ''],
+    ['Equipo', p.equipo], ['Ciudad', p.ciudad]
   ].filter(([,v]) => v);
 
   $('ficha-cuerpo').innerHTML = `
