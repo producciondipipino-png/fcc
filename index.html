@@ -103,6 +103,32 @@ nav button[aria-current="true"]{background:var(--red);border-color:var(--red);co
 @media(max-width:800px){.destacada{grid-template-columns:1fr}}
 </style>
 <section data-vista="noticias">
+
+<style>
+#envivo{margin-bottom:26px}
+.vivo-cab{display:flex;align-items:center;gap:11px;margin-bottom:12px;flex-wrap:wrap}
+.vivo-cab h2{font-family:var(--tit);font-size:clamp(28px,4.4vw,40px);letter-spacing:1.5px;margin:0;padding:0}
+.vivo-cab h2::before{display:none}
+.punto-vivo{width:13px;height:13px;border-radius:50%;background:var(--red);flex:none;
+  animation:latevivo 1.9s ease-in-out infinite}
+@keyframes latevivo{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.78)}}
+.vivo-ev{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mute)}
+.vivo-marco{position:relative;width:100%;aspect-ratio:16/9;background:#000;
+  border:1px solid var(--line);overflow:hidden}
+.vivo-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vivo-pie{font-size:13.5px;color:var(--mute);margin-top:10px;line-height:1.6}
+</style>
+
+<div id="envivo" hidden>
+  <div class="vivo-cab">
+    <span class="punto-vivo"></span>
+    <h2>En vivo</h2>
+    <span class="vivo-ev" id="vivo-ev"></span>
+  </div>
+  <div class="vivo-marco" id="vivo-marco"></div>
+  <p class="vivo-pie" id="vivo-pie"></p>
+</div>
+
   <h2>Noticias</h2>
   <p class="lead">Lo último de FCC y sus peleadores.</p>
   <div class="filtros" id="filtros"></div>
@@ -292,6 +318,7 @@ function pintar(){
   pintarCartelera();
   pintarPeleadores();
   pintarEvento();
+  pintarEnVivo();
   ruta();
 }
 
@@ -382,6 +409,38 @@ function pintarPeleadores(){
     </button>`).join('');
 }
 
+function pintarEnVivo(){
+  const e = D.evento?.evento || {};
+  const caja = $('envivo');
+  if (!caja) return;
+
+  // Sin identificador de video no hay nada que mostrar.
+  if (!e.video_id){ caja.hidden = true; return; }
+
+  caja.hidden = false;
+  $('vivo-ev').textContent = e.nombre || '';
+
+  // El reproductor se arma una sola vez. YouTube muestra la cuenta
+  // regresiva por su cuenta mientras la transmisión no haya empezado.
+  const marco = $('vivo-marco');
+  if (!marco.querySelector('iframe')){
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(e.video_id) +
+            '?rel=0&playsinline=1&modestbranding=1';
+    f.title = 'Transmisión en vivo de ' + (e.nombre || 'FCC');
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen = true;
+    f.loading = 'lazy';
+    marco.appendChild(f);
+  }
+
+  const d = new Date(e.fecha_iso);
+  $('vivo-pie').textContent = isNaN(d)
+    ? 'Transmisión gratuita desde la app de FCC.'
+    : 'Transmisión gratuita. El combate empieza a las ' +
+      String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ' h.';
+}
+
 function pintarEvento(){
   const e = D.evento?.evento || {};
   const d = new Date(e.fecha_iso);
@@ -392,8 +451,8 @@ function pintarEvento(){
     <div><h3>Cuándo</h3><p>${ESC(cuando)}</p>${!isNaN(ex) ? `<p>Exhibición desde las ${String(ex.getHours()).padStart(2,'0')}:${String(ex.getMinutes()).padStart(2,'0')} h</p>` : ''}</div>
     <div><h3>Dónde</h3><p>${ESC(e.lugar||'')}</p><p>${ESC(e.ciudad||'')}</p></div>
     <div><h3>Cómo verlo</h3>
-      ${e.streaming_url ? `<p>Transmisión en vivo con acceso pagado.</p><a class="cta" href="${ESC(e.streaming_url)}" target="_blank" rel="noopener">Ver la transmisión</a>`
-        : '<p>El enlace de la transmisión se publica aquí cuando esté disponible.</p>'}
+      ${e.video_id ? '<p>Transmisión gratuita, en vivo desde esta misma app. Entra a Noticias el día del evento y el reproductor está arriba.</p>'
+        : '<p>La transmisión aparece aquí cuando esté disponible.</p>'}
       ${e.entradas_url ? `<p style="margin-top:10px"><a href="${ESC(e.entradas_url)}" target="_blank" rel="noopener" style="text-decoration:underline">Entradas presenciales</a></p>` : ''}
     </div>`;
 
